@@ -2,6 +2,7 @@
 #include "SceneObject.h"
 #include "OtterusUtilities/OtterusUtilities.h"
 #include "Logger.h"
+#include "editor/commands/CommandManager.h"
 #include "editor/tools/TileTool.h"
 #include "editor/tools/ToolManager.h"
 
@@ -137,6 +138,13 @@ namespace otterus_editor
             m_ToolManager = std::make_unique<ToolManager>();
         OTTERUS_ASSERT(m_ToolManager && "Tool Manager must be valid.");
         return *m_ToolManager;
+    }
+
+    CommandManager & SceneManager::GetCommandManager() {
+        if (!m_CmdManager)
+            m_CmdManager = std::make_unique<CommandManager>();
+        OTTERUS_ASSERT(m_CmdManager && "Command Manager must be valid.");
+        return *m_CmdManager;
     }
 
     void SceneManager::SetCurrentTileset(const std::string& tilesetID)

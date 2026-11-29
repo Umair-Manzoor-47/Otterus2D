@@ -51,6 +51,14 @@ add_executable(OTTERUS_EDITOR
     src/editor/tools/ToolManager.h
     src/editor/tools/ToolManager.cpp
 
+    #Commands
+    src/editor/commands/AbstractCommandManager.h
+    src/editor/commands/AbstractCommandManager.inl
+    src/editor/commands/CommandManager.h
+
+    src/editor/commands/cmds/CreateTileToolCmds.h
+    src/editor/commands/cmds/CreateTileToolCmds.cpp
+
     src/main.cpp
 )
 

@@ -6,11 +6,13 @@
 
 
 #define SCENE_MANAGER() otterus_editor::SceneManager::GetInstance()
+#define COMMAND_MANAGER() SCENE_MANAGER().GetCommandManager()
 
 namespace otterus_editor
 {
     class SceneObject;
     class ToolManager;
+    class CommandManager;
 
     class SceneManager
     {
@@ -19,6 +21,7 @@ namespace otterus_editor
         std::string m_CurrentScene{ "" }, m_CurrentTileset{ "" };
 
         std::unique_ptr<ToolManager> m_ToolManager{ nullptr };
+        std::unique_ptr<CommandManager> m_CmdManager{ nullptr };
     private:
         SceneManager() = default;
         ~SceneManager() = default;
@@ -37,6 +40,7 @@ namespace otterus_editor
         std::shared_ptr<SceneObject> GetCurrentScene();
         std::vector<std::string> GetSceneNames() const;
         ToolManager& GetToolManager ();
+        CommandManager& GetCommandManager ();
 
         void SetCurrentTileset ( const std::string& tilesetID );
         inline void SetCurrentScene( const std::string& sceneName ) { m_CurrentScene = sceneName; }

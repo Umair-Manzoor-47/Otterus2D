@@ -14,6 +14,7 @@
 #include <imgui.h>
 
 #include "Core/Scripting/InputManager.h"
+#include "editor/commands/CommandManager.h"
 #include "editor/scene/SceneManager.h"
 #include "editor/scene/SceneObject.h"
 #include "editor/utilities/EditorUtilities.h"
@@ -223,6 +224,14 @@ void TilemapDisplay::Update()
 	}
 
 	m_pTilemapCam->Update();
+
+	auto& keyboard = INPUT_MANAGER().GetKeyboard();
+	if (keyboard.IsKeyPressed(OT_KEY_LCTRL) && keyboard.IsKeyJustPressed(OT_KEY_Z)) {
+		if (keyboard.IsKeyPressed(OT_KEY_LSHIFT))
+			COMMAND_MANAGER().Redo();
+		else
+			COMMAND_MANAGER().Undo();
+	}
 }
 
 }

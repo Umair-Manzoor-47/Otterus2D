@@ -7,6 +7,9 @@
 #include "Rendering/Core/Camera2D.h"
 #include "Logger/Logger.h"
 #include "editor/utilities/EditorUtilities.h"
+#include "editor/commands/CommandManager.h"
+#include "editor/scene/SceneManager.h"
+#include "editor/scene/SceneObject.h"
 
 namespace otterus_editor{
 
@@ -23,18 +26,27 @@ namespace otterus_editor{
         tile.AddComponent<otterus_core::ECS::SpriteComponent>( m_MouseTile->sprite );
         if ( m_MouseTile->hasCollider )
         {
-            // TODO: Add collider component when implemented
+            tile.AddComponent<otterus_core::ECS::BoxColliderComponent>(m_MouseTile->boxCollider);
         }
         if ( m_MouseTile->hasAnimation )
         {
-            // TODO: Add animation component when implemented
+            tile.AddComponent<otterus_core::ECS::AnimationComponent>(m_MouseTile->animation);
         }
         if ( m_MouseTile->enablePhysics )
         {
-            // TODO: Add physics component when implemented
+            tile.AddComponent<otterus_core::ECS::PhysicsComponent>(m_MouseTile->physics);
         }
 
         tile.AddComponent<otterus_core::ECS::TileComponent>( static_cast<uint32_t>( tile.GetEntity() ) );
+
+        auto createToolAddCmd = UndoableCommands{
+            CreateTileToolAddCmd{
+                .Registry = SCENE_MANAGER().GetCurrentScene()->GetRegistryPtr(),
+                .Tile = std::make_shared<Tile>(*m_MouseTile)
+            }
+        };
+
+        COMMAND_MANAGER().Execute(createToolAddCmd); 
     }
 
     void CreateTileTool::RemoveTile()
