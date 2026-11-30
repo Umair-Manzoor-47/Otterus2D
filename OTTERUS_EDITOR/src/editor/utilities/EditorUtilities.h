@@ -1,5 +1,6 @@
 #pragma once
 #include "Core/ECS/Components/AllComponents.h"
+#include "Core/ECS/Entity.h"
 #include "physics/UserData.h"
 
 namespace otterus_editor
@@ -29,5 +30,32 @@ namespace otterus_editor
 
         bool hasCollider{ false }, hasAnimation{ false }, enablePhysics{ false }, isCircle{ false };
     };
+
+    inline otterus_core::ECS::Entity CreateTileEntity(otterus_core::ECS::Registry& registry, const Tile& tileData)
+    {
+        otterus_core::ECS::Entity tile{ registry, "", "" };
+
+        tile.AddComponent<otterus_core::ECS::TransformComponent>(tileData.transform);
+        tile.AddComponent<otterus_core::ECS::SpriteComponent>(tileData.sprite);
+        if (tileData.hasCollider)
+        {
+            tile.AddComponent<otterus_core::ECS::BoxColliderComponent>(tileData.boxCollider);
+        }
+        if (tileData.isCircle)
+        {
+            tile.AddComponent<otterus_core::ECS::CircleColliderComponent>(tileData.circleCollider);
+        }
+        if (tileData.hasAnimation)
+        {
+            tile.AddComponent<otterus_core::ECS::AnimationComponent>(tileData.animation);
+        }
+        if (tileData.enablePhysics)
+        {
+            tile.AddComponent<otterus_core::ECS::PhysicsComponent>(tileData.physics);
+        }
+
+        tile.AddComponent<otterus_core::ECS::TileComponent>(static_cast<uint32_t>(tile.GetEntity()));
+        return tile;
+    }
 
 }

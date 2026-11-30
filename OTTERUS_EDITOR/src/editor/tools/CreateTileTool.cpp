@@ -11,6 +11,8 @@
 #include "editor/scene/SceneManager.h"
 #include "editor/scene/SceneObject.h"
 
+using namespace otterus_core::ECS;
+
 namespace otterus_editor{
 
     void CreateTileTool::CreateNewTile()
@@ -20,24 +22,8 @@ namespace otterus_editor{
         if ( auto id = CheckForTile( mouseWorldCoords ); id != entt::null )
             return;
 
-        otterus_core::ECS::Entity tile{ CreateEntity() };
-
-        tile.AddComponent<otterus_core::ECS::TransformComponent>( m_MouseTile->transform );
-        tile.AddComponent<otterus_core::ECS::SpriteComponent>( m_MouseTile->sprite );
-        if ( m_MouseTile->hasCollider )
-        {
-            tile.AddComponent<otterus_core::ECS::BoxColliderComponent>(m_MouseTile->boxCollider);
-        }
-        if ( m_MouseTile->hasAnimation )
-        {
-            tile.AddComponent<otterus_core::ECS::AnimationComponent>(m_MouseTile->animation);
-        }
-        if ( m_MouseTile->enablePhysics )
-        {
-            tile.AddComponent<otterus_core::ECS::PhysicsComponent>(m_MouseTile->physics);
-        }
-
-        tile.AddComponent<otterus_core::ECS::TileComponent>( static_cast<uint32_t>( tile.GetEntity() ) );
+        OTTERUS_ASSERT(m_Registry && "The registry must be valid to create an entity.");
+        CreateTileEntity(*m_Registry, *m_MouseTile);
 
         auto createToolAddCmd = UndoableCommands{
             CreateTileToolAddCmd{
@@ -55,8 +41,39 @@ namespace otterus_editor{
 
         if ( auto id = CheckForTile( mouseWorldCoords ); id != entt::null )
         {
-            otterus_core::ECS::Entity tileToRemove{ CreateEntity( id ) };
+            Entity tileToRemove{ CreateEntity( id ) };
+            Tile removedTile{};
+            removedTile.transform = tileToRemove.GetComponent<TransformComponent>();
+            removedTile.sprite = tileToRemove.GetComponent<SpriteComponent>();
+
+            if (tileToRemove.HasComponent<BoxColliderComponent>())
+            {
+                removedTile.hasCollider = true;
+                removedTile.boxCollider = tileToRemove.GetComponent<BoxColliderComponent>();
+            }
+            if (tileToRemove.HasComponent<CircleColliderComponent>())
+            {
+                removedTile.isCircle = true;
+                removedTile.circleCollider = tileToRemove.GetComponent<CircleColliderComponent>();
+            }
+            if (tileToRemove.HasComponent<AnimationComponent>())
+            {
+                removedTile.hasAnimation = true;
+                removedTile.animation = tileToRemove.GetComponent<AnimationComponent>();
+            }
+            if (tileToRemove.HasComponent<PhysicsComponent>())
+            {
+                removedTile.enablePhysics = true;
+                removedTile.physics = tileToRemove.GetComponent<PhysicsComponent>();
+            }
             tileToRemove.Kill();
+            auto createToolRemoveCmd = UndoableCommands{
+                CreateTileToolRemoveCmd{
+                    .Registry = SCENE_MANAGER().GetCurrentScene()->GetRegistryPtr(),
+                    .Tile = std::make_shared<Tile>(removedTile)
+                }
+            };
+            COMMAND_MANAGER().Execute(createToolRemoveCmd);
         }
     }
 

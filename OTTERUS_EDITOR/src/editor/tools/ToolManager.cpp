@@ -11,7 +11,7 @@ namespace otterus_editor {
         m_mapTools.emplace( ToolType::RECT_FILL_TILE, std::make_unique<RectFillTool>() );
         // TODO: Add other tools as per need
 
-        SetToolActive( ToolType::CREATE_TILE );
+        SetToolActive( ToolType::RECT_FILL_TILE );
     }
 
     void ToolManager::Update( Canvas& canvas )

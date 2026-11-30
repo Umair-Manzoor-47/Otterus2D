@@ -15,4 +15,12 @@ namespace otterus_editor{
         void undo();
         void redo();
     };
+
+    struct CreateTileToolRemoveCmd {
+        otterus_core::ECS::Registry* Registry{nullptr};
+        std::shared_ptr<Tile> Tile{nullptr};
+
+        void undo();
+        void redo();
+    };
 }

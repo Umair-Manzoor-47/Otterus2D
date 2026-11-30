@@ -10,6 +10,9 @@
 #include "Rendering/Essentials/Vertex.h"
 #include "Logger/Logger.h"
 #include "editor/utilities/EditorUtilities.h"
+#include "editor/commands/CommandManager.h"
+#include "editor/scene/SceneManager.h"
+#include "editor/scene/SceneObject.h"
 #include "Rendering/Core/BatchRenderer.h"
 
 using namespace otterus_rendering;
@@ -33,6 +36,9 @@ namespace otterus_editor
 		auto spriteWidth = static_cast<int>( sprite.width * transform.scale.x * ( dx > 0 ? 1.f : -1.f ) );
 		auto spriteHeight = static_cast<int>( sprite.height * transform.scale.y * ( dy > 0 ? 1.f : -1.f ) );
 
+		OTTERUS_ASSERT( m_Registry && "The registry must be valid to create an entity." );
+		std::vector<Tile> createdTiles{};
+
 		for ( int y = 0; ( dy > 0 ? y < dy : y > dy ); y += spriteHeight )
 		{
 			for ( int x = 0; ( dx > 0 ? x < dx : x > dx ); x += spriteWidth )
@@ -43,30 +49,24 @@ namespace otterus_editor
 				if ( auto id = CheckForTile( newTilePosition ); id != entt::null )
 					continue;
 
-				Entity tile{ CreateEntity() };
+				Tile newTile{ *m_MouseTile };
+				newTile.transform.position = newTilePosition;
+				CreateTileEntity( *m_Registry, newTile );
 
-				auto& newTransform = tile.AddComponent<TransformComponent>( transform );
-				newTransform.position = newTilePosition;
-
-				tile.AddComponent<SpriteComponent>( sprite );
-
-				if ( m_MouseTile->hasCollider )
-				{
-					// TODO: add collider component
-				}
-
-				if ( m_MouseTile->hasAnimation )
-				{
-					// TODO: add animation component
-				}
-
-				if ( m_MouseTile->enablePhysics )
-				{
-					// TODO: add physics component
-				}
-
-				tile.AddComponent<TileComponent>( static_cast<uint32_t>( tile.GetEntity() ) );
+				createdTiles.push_back( newTile );
 			}
+		}
+
+		if ( !createdTiles.empty() )
+		{
+			auto rectToolAddCmd = UndoableCommands{
+				RectToolAddTilesCmd{
+					.Registry = SCENE_MANAGER().GetCurrentScene()->GetRegistryPtr(),
+					.tiles = std::move( createdTiles )
+				}
+			};
+
+			COMMAND_MANAGER().Execute( rectToolAddCmd );
 		}
 	}
 
@@ -93,10 +93,49 @@ namespace otterus_editor
 			}
 		}
 
+		std::vector<Tile> removedTiles{};
 		for (auto id : entitiesToRemove)
 		{
-			Entity removedTile{ CreateEntity( id ) };
-			removedTile.Kill();
+			Entity tileToRemove{ CreateEntity( id ) };
+			Tile removedTile{};
+			removedTile.transform = tileToRemove.GetComponent<TransformComponent>();
+			removedTile.sprite = tileToRemove.GetComponent<SpriteComponent>();
+
+			if (tileToRemove.HasComponent<BoxColliderComponent>())
+			{
+				removedTile.hasCollider = true;
+				removedTile.boxCollider = tileToRemove.GetComponent<BoxColliderComponent>();
+			}
+			if (tileToRemove.HasComponent<CircleColliderComponent>())
+			{
+				removedTile.isCircle = true;
+				removedTile.circleCollider = tileToRemove.GetComponent<CircleColliderComponent>();
+			}
+			if (tileToRemove.HasComponent<AnimationComponent>())
+			{
+				removedTile.hasAnimation = true;
+				removedTile.animation = tileToRemove.GetComponent<AnimationComponent>();
+			}
+			if (tileToRemove.HasComponent<PhysicsComponent>())
+			{
+				removedTile.enablePhysics = true;
+				removedTile.physics = tileToRemove.GetComponent<PhysicsComponent>();
+			}
+
+			removedTiles.push_back( removedTile );
+			tileToRemove.Kill();
+		}
+
+		if ( !removedTiles.empty() )
+		{
+			auto rectToolRemoveCmd = UndoableCommands{
+				RectToolRemoveTilesCmd{
+					.Registry = SCENE_MANAGER().GetCurrentScene()->GetRegistryPtr(),
+					.tiles = std::move( removedTiles )
+				}
+			};
+
+			COMMAND_MANAGER().Execute( rectToolRemoveCmd );
 		}
 	}
 

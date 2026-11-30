@@ -58,6 +58,8 @@ add_executable(OTTERUS_EDITOR
 
     src/editor/commands/cmds/CreateTileToolCmds.h
     src/editor/commands/cmds/CreateTileToolCmds.cpp
+    src/editor/commands/cmds/RectToolCmds.h
+    src/editor/commands/cmds/RectToolCmds.cpp
 
     src/main.cpp
 )
