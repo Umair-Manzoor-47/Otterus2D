@@ -5,6 +5,7 @@
 #include "OtterusUtilities/OtterusUtilities.h"
 #include "Logger/Logger.h"
 #include "editor/utilities/EditorUtilities.h"
+#include "editor/utilities/EditorTheme.h"
 #include "editor/utilities/ImGuiUtils.h"
 #include "Physics/PhysicsUtilities.h"
 
@@ -17,6 +18,8 @@ using namespace otterus_core::ECS;
 
 namespace
 {
+	constexpr float kCompactListBoxHeight = 48.0f;
+
 	const char* GetPhysicsBodyDescription( RigidBodyType eType )
 	{
 		switch ( eType )
@@ -287,7 +290,7 @@ void DrawComponentUtils::DrawImGuiComponent( PhysicsComponent& physics )
 			if ( physicsAttributes.filterMask > 0 )
 			{
 				ui::PropertyLabel( "Applied Masks" );
-				if ( ImGui::BeginListBox( "##applied_masks", ImVec2{ -FLT_MIN, 48.f } ) )
+				if ( ImGui::BeginListBox( "##applied_masks", ImVec2{ -FLT_MIN, kCompactListBoxHeight } ) )
 				{
 					auto setMaskBits{ GetAllSetBits( physicsAttributes.filterMask ) };
 					for ( auto mask : setMaskBits )
@@ -340,7 +343,7 @@ void DrawComponentUtils::DrawImGuiComponent( PhysicsComponent& physics )
 			if ( physicsAttributes.boxShape && !physicsAttributes.circle )
 			{
 				ui::PropertyLabel( "" );
-				ImGui::TextColored( ImVec4{ 1.f, 1.f, 0.f, 1.f }, "Must have a Box Collider Component." );
+				ImGui::TextColored( THEME_TOKENS().warnColor, "Must have a Box Collider Component." );
 			}
 
 			ui::PropertyLabel( "Circle Shape" );
@@ -355,7 +358,7 @@ void DrawComponentUtils::DrawImGuiComponent( PhysicsComponent& physics )
 			if ( !physicsAttributes.boxShape && physicsAttributes.circle )
 			{
 				ui::PropertyLabel( "" );
-				ImGui::TextColored( ImVec4{ 1.f, 1.f, 0.f, 1.f }, "Must have a Circle Collider Component." );
+				ImGui::TextColored( THEME_TOKENS().warnColor, "Must have a Circle Collider Component." );
 			}
 
 			ui::PropertyLabel( "Fixed Rotation" );

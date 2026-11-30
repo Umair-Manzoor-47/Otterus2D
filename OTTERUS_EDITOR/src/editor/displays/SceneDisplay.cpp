@@ -172,56 +172,38 @@ namespace otterus_editor {
 		auto playTexture = assetManager.GetTexture( "play_button" );
 		auto stopTexture = assetManager.GetTexture( "stop_button" );
 
-		const bool pushedPlayStyle = m_PlayScene;
-		if ( pushedPlayStyle )
-		{
-			const auto& playColor = EditorTheme::GetTokens().playActiveBg;
-			ImGui::PushStyleColor( ImGuiCol_Button, playColor );
-			ImGui::PushStyleColor( ImGuiCol_ButtonHovered, playColor );
-			ImGui::PushStyleColor( ImGuiCol_ButtonActive, playColor );
-		}
-
-		if ( ImGui::ImageButton( "##PlayButton",
-								 (ImTextureID)playTexture->GetID(),
-								 ImVec2{
-									 (float)playTexture->GetWidth() * 0.25f,
-									 (float)playTexture->GetHeight() * 0.25f,
-								 } ) &&
+		const auto& tokens = THEME_TOKENS();
+		const auto& metrics = THEME_METRICS();
+		if ( ui::ActiveImageButton( "##PlayButton",
+									(ImTextureID)playTexture->GetID(),
+									ImVec2{
+										(float)playTexture->GetWidth() * metrics.toolbarIconScale,
+										(float)playTexture->GetHeight() * metrics.toolbarIconScale,
+									},
+									m_PlayScene,
+									tokens.playActiveBg ) &&
 			 !m_SceneLoaded )
 		{
 			LoadScene();
 		}
-
-		if ( pushedPlayStyle )
-			ImGui::PopStyleColor( 3 );
 
 		if ( ImGui::IsItemHovered( ImGuiHoveredFlags_DelayNormal ) )
 			ImGui::SetTooltip( "Play Scene" );
 
 		ImGui::SameLine();
 
-		const bool pushedStopStyle = !m_PlayScene;
-		if ( pushedStopStyle )
-		{
-			const auto& stopColor = EditorTheme::GetTokens().stopActiveBg;
-			ImGui::PushStyleColor( ImGuiCol_Button, stopColor );
-			ImGui::PushStyleColor( ImGuiCol_ButtonHovered, stopColor );
-			ImGui::PushStyleColor( ImGuiCol_ButtonActive, stopColor );
-		}
-
-		if ( ImGui::ImageButton( "##StopButton",
-								 (ImTextureID)stopTexture->GetID(),
-								 ImVec2{
-									 (float)stopTexture->GetWidth() * 0.25f,
-									 (float)stopTexture->GetHeight() * 0.25f,
-								 } ) &&
+		if ( ui::ActiveImageButton( "##StopButton",
+									(ImTextureID)stopTexture->GetID(),
+									ImVec2{
+										(float)stopTexture->GetWidth() * metrics.toolbarIconScale,
+										(float)stopTexture->GetHeight() * metrics.toolbarIconScale,
+									},
+									!m_PlayScene,
+									tokens.stopActiveBg ) &&
 			 m_SceneLoaded )
 		{
 			UnloadScene();
 		}
-
-		if ( pushedStopStyle )
-			ImGui::PopStyleColor( 3 );
 
 		if ( ImGui::IsItemHovered( ImGuiHoveredFlags_DelayNormal ) )
 			ImGui::SetTooltip( "Stop Scene" );
@@ -283,9 +265,8 @@ namespace otterus_editor {
                     ImVec2{ 1.f, 0.f }
                 );
             }
-
-            ImGui::EndChild();
         }
+        ImGui::EndChild();
 
         ImGui::End();
     }
@@ -305,7 +286,8 @@ namespace otterus_editor {
 		fb->CheckResize();
 		fb->Bind();
 		renderer->SetViewport( 0, 0, fb->GetWidth(), fb->GetHeight() );
-		renderer->SetClearColor( 0.f, 0.f, 0.f, 1.f );
+		const auto& clearColor = THEME_TOKENS().sceneViewportClear;
+		renderer->SetClearColor( clearColor.x, clearColor.y, clearColor.z, clearColor.w );
 		renderer->ClearBuffers( true, true, false );
 
 		auto currentScene = SCENE_MANAGER().GetCurrentScene();

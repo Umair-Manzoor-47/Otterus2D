@@ -2,6 +2,9 @@
 
 #include <imgui.h>
 
+#define THEME_TOKENS() otterus_editor::EditorTheme::GetTokens()
+#define THEME_METRICS() otterus_editor::EditorTheme::GetMetrics()
+
 namespace otterus_editor
 {
     struct ThemeTokens
@@ -23,6 +26,26 @@ namespace otterus_editor
         ImVec4 errorColor{ 0.92f, 0.34f, 0.34f, 1.0f };
         ImVec4 mutedText{ 0.51f, 0.56f, 0.61f, 1.0f };
         ImVec4 highlightText{ 0.39f, 0.77f, 0.71f, 1.0f };
+
+        ImVec4 sceneViewportClear{ 0.0f, 0.0f, 0.0f, 1.0f };
+        ImVec4 tilemapViewportClear{ 0.1f, 0.1f, 0.1f, 1.0f };
+    };
+
+    struct ThemeMetrics
+    {
+        float initialWindowScale = 0.85f;
+        int minWindowWidth = 960;
+        int minWindowHeight = 540;
+
+        float fontSize = 19.0f;
+        float toolbarIconScale = 0.25f;
+
+        float propertyLabelMinWidth = 100.0f;
+        float propertyLabelFontScale = 6.5f;
+        float axisFieldMinWidth = 16.0f;
+        float axisGap = 8.0f;
+        float axisLabelGap = 4.0f;
+        ImVec2 sectionHeaderPadding{ 6.0f, 5.0f };
     };
 
     class EditorTheme
@@ -31,5 +54,6 @@ namespace otterus_editor
         static void Apply();
         static void ConfigureFonts( ImGuiIO& io );
         static const ThemeTokens& GetTokens();
+        static const ThemeMetrics& GetMetrics();
     };
 }

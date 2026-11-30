@@ -9,6 +9,7 @@
 
 #include <imgui.h>
 #include <algorithm>
+#include <cstring>
 
 #include "imgui_internal.h"
 #include "editor/scene/SceneManager.h"
@@ -108,7 +109,7 @@ namespace otterus_editor {
 
 				if ( bSelectedAsset )
 					ImGui::TableSetBgColor( ImGuiTableBgTarget_CellBg,
-											ImGui::GetColorU32( EditorTheme::GetTokens().selectionBg ) );
+											ImGui::GetColorU32( THEME_TOKENS().selectionBg ) );
 
 				GLuint textureID{ GetTextureID( *assetItr ) };
 				std::string sCheckName{ m_RenameBuf.data() };
@@ -156,9 +157,15 @@ namespace otterus_editor {
 
 				if ( m_Rename && bSelectedAsset )
 				{
+					char buf[ 256 ]{};
+					std::strncpy( buf, m_RenameBuf.c_str(), sizeof( buf ) - 1 );
 					ImGui::SetKeyboardFocusHere();
-					if ( ImGui::InputText(
-							 "##rename", m_RenameBuf.data(), 255, ImGuiInputTextFlags_EnterReturnsTrue ) )
+					const bool submitted = ImGui::InputText(
+						"##rename", buf, sizeof( buf ), ImGuiInputTextFlags_EnterReturnsTrue );
+					m_RenameBuf = buf;
+					sCheckName = m_RenameBuf;
+
+					if ( submitted )
 					{
 						if ( !DoRenameAsset( *assetItr, sCheckName ) )
 						{
@@ -274,7 +281,7 @@ namespace otterus_editor {
     }
 
     void AssetDisplay::CheckRename(const std::string &sCheckName) const {
-        const auto& errorColor = EditorTheme::GetTokens().errorColor;
+        const auto& errorColor = THEME_TOKENS().errorColor;
         if ( sCheckName.empty() )
         {
             ImGui::TextColored( errorColor, "Rename text cannot be blank!" );
@@ -387,9 +394,8 @@ namespace otterus_editor {
             m_WindowSelected = ImGui::IsWindowFocused();
 
             DrawSelectedAssets();
-
-            ImGui::EndChild();
         }
+        ImGui::EndChild();
 
         ImGui::End();
     }

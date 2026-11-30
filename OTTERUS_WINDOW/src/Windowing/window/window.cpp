@@ -29,6 +29,21 @@ namespace otterus_windowing {
 		SDL_SetWindowTitle(m_window.get(), m_title.c_str());
 	}
 
+	void Window::SetMinimumSize(int minWidth, int minHeight)
+	{
+		if (m_window)
+			SDL_SetWindowMinimumSize(m_window.get(), minWidth, minHeight);
+	}
+
+	void Window::Maximize()
+	{
+		if (!m_window)
+			return;
+
+		SDL_MaximizeWindow(m_window.get());
+		SDL_GetWindowSize(m_window.get(), &m_width, &m_height);
+	}
+
 	void Window::createNewWindow(Uint32 flags)
 	{
 		m_window = WindowPtr(SDL_CreateWindow(

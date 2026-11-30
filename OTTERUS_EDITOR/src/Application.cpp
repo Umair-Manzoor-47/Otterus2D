@@ -1,5 +1,6 @@
 #include "Application.h"
 #include <SDL.h>
+#include <algorithm>
 #include <iostream>
 #include <SOIL/SOIL.h>
 #include <glm/glm.hpp>
@@ -112,19 +113,32 @@ namespace otterus_editor {
 		SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
 		SDL_GL_SetAttribute(SDL_GL_ACCELERATED_VISUAL, 1);
 
-		SDL_DisplayMode displayMode;
-		SDL_GetCurrentDisplayMode(0, &displayMode);
+		SDL_Rect usableBounds{};
+		if ( SDL_GetDisplayUsableBounds( 0, &usableBounds ) != 0 )
+		{
+			SDL_DisplayMode displayMode{};
+			SDL_GetCurrentDisplayMode( 0, &displayMode );
+			usableBounds = SDL_Rect{ 0, 0, displayMode.w, displayMode.h };
+		}
 
-		// Create Window
+		const auto& metrics = THEME_METRICS();
+		const int initialWidth = std::min(
+			usableBounds.w,
+			std::max( metrics.minWindowWidth, static_cast<int>( usableBounds.w * metrics.initialWindowScale ) ) );
+		const int initialHeight = std::min(
+			usableBounds.h,
+			std::max( metrics.minWindowHeight, static_cast<int>( usableBounds.h * metrics.initialWindowScale ) ) );
+
+		// Create window with a normal restored size first, then maximize cleanly into the OS work area
 		m_window = std::make_unique<otterus_windowing::Window>(
-			"OTTERUS2D", 
-			displayMode.w, displayMode.h, 
-			SDL_WINDOWPOS_CENTERED, 
-			SDL_WINDOWPOS_CENTERED, 
-			true, 
+			"OTTERUS2D",
+			initialWidth,
+			initialHeight,
+			usableBounds.x + ( usableBounds.w - initialWidth ) / 2,
+			usableBounds.y + ( usableBounds.h - initialHeight ) / 2,
+			true,
 			SDL_WINDOW_OPENGL		 |
 			SDL_WINDOW_RESIZABLE	 |
-			SDL_WINDOW_MAXIMIZED	 |
 			SDL_WINDOW_MOUSE_CAPTURE
 		);
 
@@ -133,7 +147,9 @@ namespace otterus_editor {
 			return false;
 		}
 
+		m_window->SetMinimumSize( metrics.minWindowWidth, metrics.minWindowHeight );
 		SetWindowIcon();
+		m_window->Maximize();
 
 
 		// Create OPENGL CONTEXT

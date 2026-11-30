@@ -91,7 +91,7 @@ namespace otterus_editor{
 
             if (hasError)
             {
-                ImGui::TextColored(EditorTheme::GetTokens().errorColor, "%s",
+                ImGui::TextColored(THEME_TOKENS().errorColor, "%s",
                     fmt::format("Game Object already has [{}].", componentStr).c_str());
             }
 

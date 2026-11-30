@@ -1,8 +1,11 @@
 ﻿#include "SceneObject.h"
+#include <algorithm>
 #include <fmt/format.h>
 #include <Core/ECS/Components/AllComponents.h>
 #include <Core/ECS/MetaUtilities.h>
+#include <Logger/Logger.h>
 #include "OtterusUtilities/HelperUtilities.h"
+#include "OtterusUtilities/OtterusUtilities.h"
 
 using namespace otterus_core::ECS;
 using namespace entt::literals;
@@ -56,8 +59,31 @@ namespace otterus_editor
 
     void SceneObject::AddNewLayer()
     {
+        // TODO: Generate unique per-scene layer names instead of using a shared static counter.
         static int number{ 0 };
         m_LayerParams.emplace_back(otterus_utils::SpriteLayerParams{ .layerName = fmt::format("NewLayer_{}", number++) });
 
+    }
+
+    bool SceneObject::RenameLayer(int index, const std::string& newName)
+    {
+        if (index < 0 || index >= static_cast<int>(m_LayerParams.size()))
+            return false;
+
+        const std::string trimmed = otterus_utils::Trim(newName);
+        if (trimmed.empty())
+            return false;
+
+        const bool duplicate = std::ranges::any_of(m_LayerParams, [&](const auto& layer) {
+            return &layer != &m_LayerParams[index] && layer.layerName == trimmed;
+        });
+        if (duplicate)
+        {
+            OTTERUS_WARN("Layer name [{}] already exists.", trimmed);
+            return false;
+        }
+
+        m_LayerParams[index].layerName = trimmed;
+        return true;
     }
 }

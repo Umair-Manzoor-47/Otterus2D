@@ -84,7 +84,7 @@ namespace otterus_editor {
 
                     if (m_Selected == id) {
                         ImGui::TableSetBgColor(ImGuiTableBgTarget_CellBg, ImGui::GetColorU32(
-                            EditorTheme::GetTokens().selectionBg));
+                            THEME_TOKENS().selectionBg));
                     }
 
                     // Normalized UVs [0.0, 1.0] for this specific tile
@@ -95,8 +95,10 @@ namespace otterus_editor {
 
                     ImGui::PushID(k++);
 
+                    constexpr float kTileButtonScale = 1.5f;
+                    const float tileBtnSize = tileSize * kTileButtonScale;
                     if (ImGui::ImageButton("##tile", (ImTextureID)texture->GetID(),
-                        ImVec2{ tileSize * 1.5f, tileSize * 1.5f },
+                        ImVec2{ tileBtnSize, tileBtnSize },
                         ImVec2{ u0, v0 }, ImVec2{ u1, v1 }))
                     {
                         m_Selected = id;

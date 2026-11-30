@@ -13,6 +13,8 @@ namespace otterus_editor {
 	namespace
 	{
 		constexpr float kSplitterHeight = 6.0f;
+		constexpr float kSplitterLineWidth = 1.5f;
+		constexpr float kSearchInputWidth = 200.0f;
 		constexpr float kMinDetailsHeight = 56.0f;
 		constexpr float kMinLogListHeight = 80.0f;
 	}
@@ -92,7 +94,7 @@ namespace otterus_editor {
 		ImGui::SameLine();
 		ui::ToggleSwitch("Auto-scroll", &m_AutoScroll);
 
-		const auto& tokens = EditorTheme::GetTokens();
+		const auto& tokens = THEME_TOKENS();
 		auto FilterButton = [this, &tokens](const char* label, bool& state, const ImVec4& activeColor) {
 			if (state)
 				ImGui::PushStyleColor(ImGuiCol_Button, activeColor);
@@ -115,7 +117,7 @@ namespace otterus_editor {
 		FilterButton(fmt::format("Error ({0})###filter_err", m_ErrorCount).c_str(), m_ShowError, tokens.filterErrorActiveBg);
 
 		ImGui::SameLine();
-		ImGui::SetNextItemWidth(200.0f);
+		ImGui::SetNextItemWidth(kSearchInputWidth);
 		if (ImGui::InputTextWithHint("##LogSearch", "Search...", m_Filter.InputBuf, IM_COUNTOF(m_Filter.InputBuf)))
 		{
 			m_Filter.Build();
@@ -140,7 +142,7 @@ namespace otterus_editor {
 	{
 		ImGui::BeginChild("LogList", ImVec2{ 0.f, -reservedHeight }, false, ImGuiWindowFlags_HorizontalScrollbar);
 
-		const auto& tokens = EditorTheme::GetTokens();
+		const auto& tokens = THEME_TOKENS();
 		ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2{ 0.f, 2.f });
 		ImGuiListClipper clipper;
 		clipper.Begin(static_cast<int>(m_FilteredIndices.size()));
@@ -240,7 +242,7 @@ namespace otterus_editor {
 			if (!selected.stackTrace.empty())
 			{
 				ImGui::Spacing();
-				ImGui::TextColored(EditorTheme::GetTokens().errorColor, "Stack Trace:");
+				ImGui::TextColored(THEME_TOKENS().errorColor, "Stack Trace:");
 				ImGui::Separator();
 				ImGui::TextUnformatted(selected.stackTrace.c_str());
 			}
@@ -273,7 +275,7 @@ namespace otterus_editor {
 		const ImVec2 sMax = ImGui::GetItemRectMax();
 		const float lineY = (sMin.y + sMax.y) * 0.5f;
 		const ImU32 sepCol = ImGui::GetColorU32((hovered || active) ? ImGuiCol_SeparatorHovered : ImGuiCol_Separator);
-		ImGui::GetWindowDrawList()->AddLine(ImVec2{ sMin.x, lineY }, ImVec2{ sMax.x, lineY }, sepCol, 1.5f);
+		ImGui::GetWindowDrawList()->AddLine(ImVec2{ sMin.x, lineY }, ImVec2{ sMax.x, lineY }, sepCol, kSplitterLineWidth);
 	}
 
 	void LogDisplay::Draw()

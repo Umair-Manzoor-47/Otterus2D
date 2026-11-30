@@ -20,4 +20,8 @@ namespace otterus_editor::ui
     bool DragInt2Axis( const char* id, int* x, int* y, float speed = 0.25f,
                        int minVal = 0, int maxVal = 0 );
     bool ColorEdit4U8( const char* id, uint8_t& r, uint8_t& g, uint8_t& b, uint8_t& a );
+
+    bool ActiveButton( const char* label, const ImVec2& size = ImVec2{ 0.0f, 0.0f } );
+    bool ActiveImageButton( const char* strId, ImTextureID userTextureId, const ImVec2& imageSize,
+                            bool active, const ImVec4& activeColor );
 }

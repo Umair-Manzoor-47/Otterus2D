@@ -18,9 +18,11 @@ namespace otterus_editor
         int m_SelectedLayer;
         std::string m_RenameLayerBuf;
         bool m_Rename;
+        bool m_FocusRenameInput;
 
     private:
         void DrawSpriteComponent(otterus_core::ECS::SpriteComponent& sprite, SceneObject* scene);
+        void DrawTileLayers(SceneObject* scene, otterus_core::ECS::SpriteComponent& tileSprite);
 
     public:
         TileDetailsDisplay();

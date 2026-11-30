@@ -63,10 +63,14 @@ namespace otterus_editor
             tokens.errorColor    = p.errorColor;
             tokens.mutedText     = p.textMuted;
             tokens.highlightText = p.tealHover;
+
+            tokens.sceneViewportClear   = ImVec4{ 0.0f, 0.0f, 0.0f, 1.0f };
+            tokens.tilemapViewportClear = ImVec4{ 0.1f, 0.1f, 0.1f, 1.0f };
             return tokens;
         }
 
         ThemeTokens g_Tokens = BuildTokens( ThemePalette{} );
+        ThemeMetrics g_Metrics{};
     }
 
     void EditorTheme::Apply()
@@ -236,7 +240,7 @@ namespace otterus_editor
                 cfg.OversampleV = 2;
                 cfg.PixelSnapH = true;
                 const std::string utf8Path = path.string();
-                if ( io.Fonts->AddFontFromFileTTF( utf8Path.c_str(), 19.0f, &cfg ) != nullptr )
+                if ( io.Fonts->AddFontFromFileTTF( utf8Path.c_str(), g_Metrics.fontSize, &cfg ) != nullptr )
                 {
                     return;
                 }
@@ -249,5 +253,10 @@ namespace otterus_editor
     const ThemeTokens& EditorTheme::GetTokens()
     {
         return g_Tokens;
+    }
+
+    const ThemeMetrics& EditorTheme::GetMetrics()
+    {
+        return g_Metrics;
     }
 }

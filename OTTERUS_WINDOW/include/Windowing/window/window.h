@@ -30,6 +30,8 @@ namespace otterus_windowing {
 		inline const int GetHeight() const { return m_height; }
 
 		void SetWindowName(const std::string& title);
+		void SetMinimumSize(int minWidth, int minHeight);
+		void Maximize();
 
 
 	private:

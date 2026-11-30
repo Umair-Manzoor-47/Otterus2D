@@ -9,6 +9,7 @@
 
 #include "editor/systems/GridSystem.h"
 #include "editor/utilities/EditorFrameBuffer.h"
+#include "editor/utilities/EditorTheme.h"
 
 #include "Logger/Logger.h"
 #include <imgui.h>
@@ -40,7 +41,8 @@ void TilemapDisplay::RenderTilemap()
 	fb->CheckResize();
 	fb->Bind();
 	renderer->SetViewport( 0, 0, fb->GetWidth(), fb->GetHeight() );
-	renderer->SetClearColor( 0.1f, 0.1f, 0.1f, 1.f ); // or 0.f, 0.f, 0.f, 1.f
+	const auto& clearColor = THEME_TOKENS().tilemapViewportClear;
+	renderer->SetClearColor( clearColor.x, clearColor.y, clearColor.z, clearColor.w );
 	renderer->ClearBuffers( true, true, false );
 	if (!currentScene)
 	{
@@ -203,8 +205,8 @@ void TilemapDisplay::Draw()
 			fb->Resize( static_cast<int>( windowSize.x ), static_cast<int>( windowSize.y ) );
 			m_pTilemapCam->Resize(static_cast<int>( windowSize.x ), static_cast<int>( windowSize.y ));
 		}
-		ImGui::EndChild();
 	}
+	ImGui::EndChild();
 	ImGui::End();
 }
 

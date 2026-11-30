@@ -36,6 +36,7 @@ namespace otterus_editor
         inline otterus_core::ECS::Registry& GetRuntimeRegistry() { return m_RuntimeRegistry; }
 
         void AddNewLayer();
+        bool RenameLayer(int index, const std::string& newName);
         inline std::vector<otterus_utils::SpriteLayerParams>& GetLayerParams() { return m_LayerParams; }
 
     };

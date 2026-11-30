@@ -19,27 +19,34 @@ namespace otterus_editor::ui
             bool changed = false;
             ImGui::PushID( id );
 
+            const auto& metrics = THEME_METRICS();
             const float avail = ImGui::GetContentRegionAvail().x;
-            const float axisW = ImGui::CalcTextSize( "X" ).x + 4.0f;
-            constexpr float gap = 8.0f;
-            const float fieldW = std::max( 16.0f, ( avail - axisW * 2.0f - gap ) * 0.5f );
+            const float axisW = ImGui::CalcTextSize( "X" ).x + metrics.axisLabelGap;
+            const float fieldW = std::max( metrics.axisFieldMinWidth, ( avail - axisW * 2.0f - metrics.axisGap ) * 0.5f );
 
             ImGui::AlignTextToFramePadding();
             ImGui::TextUnformatted( "X" );
-            ImGui::SameLine( 0.0f, 4.0f );
+            ImGui::SameLine( 0.0f, metrics.axisLabelGap );
             ImGui::SetNextItemWidth( fieldW );
             changed |= drawAxis( "##x", true );
 
-            ImGui::SameLine( 0.0f, gap );
+            ImGui::SameLine( 0.0f, metrics.axisGap );
 
             ImGui::AlignTextToFramePadding();
             ImGui::TextUnformatted( "Y" );
-            ImGui::SameLine( 0.0f, 4.0f );
+            ImGui::SameLine( 0.0f, metrics.axisLabelGap );
             ImGui::SetNextItemWidth( fieldW );
             changed |= drawAxis( "##y", false );
 
             ImGui::PopID();
             return changed;
+        }
+
+        void PushActiveButtonColors( const ImVec4& color )
+        {
+            ImGui::PushStyleColor( ImGuiCol_Button, color );
+            ImGui::PushStyleColor( ImGuiCol_ButtonHovered, color );
+            ImGui::PushStyleColor( ImGuiCol_ButtonActive, color );
         }
     }
 
@@ -53,7 +60,7 @@ namespace otterus_editor::ui
         if ( !v )
             return false;
 
-        const auto& tokens = EditorTheme::GetTokens();
+        const auto& tokens = THEME_TOKENS();
         const float frameHeight = ImGui::GetFrameHeight();
         const float height = frameHeight * kToggleHeightRatio;
         const float width = height * kToggleAspectRatio;
@@ -115,7 +122,7 @@ namespace otterus_editor::ui
 
     bool ComponentSectionHeader( const char* label, ImGuiTreeNodeFlags flags )
     {
-        ImGui::PushStyleVar( ImGuiStyleVar_FramePadding, ImVec2{ 6.0f, 5.0f } );
+        ImGui::PushStyleVar( ImGuiStyleVar_FramePadding, THEME_METRICS().sectionHeaderPadding );
         const bool open = ImGui::CollapsingHeader( label, flags );
         ImGui::PopStyleVar();
         return open;
@@ -128,7 +135,8 @@ namespace otterus_editor::ui
         if ( !ImGui::BeginTable( tableId, 2, flags ) )
             return false;
 
-        const float labelColWidth = std::max( 100.0f, ImGui::GetFontSize() * 6.5f );
+        const auto& metrics = THEME_METRICS();
+        const float labelColWidth = std::max( metrics.propertyLabelMinWidth, ImGui::GetFontSize() * metrics.propertyLabelFontScale );
         ImGui::TableSetupColumn( "##PropLabel", ImGuiTableColumnFlags_WidthFixed, labelColWidth );
         ImGui::TableSetupColumn( "##PropValue", ImGuiTableColumnFlags_WidthStretch );
         return true;
@@ -181,5 +189,27 @@ namespace otterus_editor::ui
         b = toU8( col[2] );
         a = toU8( col[3] );
         return true;
+    }
+
+    bool ActiveButton( const char* label, const ImVec2& size )
+    {
+        PushActiveButtonColors( THEME_TOKENS().playActiveBg );
+        const bool clicked = ImGui::Button( label, size );
+        ImGui::PopStyleColor( 3 );
+        return clicked;
+    }
+
+    bool ActiveImageButton( const char* strId, ImTextureID userTextureId, const ImVec2& imageSize,
+                            bool active, const ImVec4& activeColor )
+    {
+        if ( active )
+            PushActiveButtonColors( activeColor );
+
+        const bool clicked = ImGui::ImageButton( strId, userTextureId, imageSize );
+
+        if ( active )
+            ImGui::PopStyleColor( 3 );
+
+        return clicked;
     }
 }

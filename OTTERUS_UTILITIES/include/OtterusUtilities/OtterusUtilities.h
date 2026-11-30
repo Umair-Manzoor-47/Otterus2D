@@ -10,6 +10,8 @@
 #include <unordered_map>
 #include <cassert>
 #include <limits>
+#include <string>
+#include <string_view>
 
 namespace otterus_utils{
     enum class AssetType
@@ -146,6 +148,16 @@ namespace otterus_utils{
     bool IsBitSet(const T& x, const T& y)
     {
         return 0 != (x & y);
+    }
+
+    inline std::string Trim(std::string_view text)
+    {
+        const size_t first = text.find_first_not_of(" \t\r\n");
+        if (first == std::string_view::npos)
+            return {};
+
+        const size_t last = text.find_last_not_of(" \t\r\n");
+        return std::string{ text.substr(first, last - first + 1) };
     }
 
 }
