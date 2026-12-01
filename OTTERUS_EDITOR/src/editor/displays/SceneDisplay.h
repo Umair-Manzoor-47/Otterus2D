@@ -11,6 +11,9 @@ namespace otterus_editor {
 	private:
 		void LoadScene();
 		void UnloadScene();
+		void RenderScene() const;
+	protected:
+		void DrawToolbar() override;
 
 	public:
 		SceneDisplay();
@@ -18,8 +21,8 @@ namespace otterus_editor {
 
 
 		virtual void Draw() override;
-		void RenderScene();
 		virtual void Update() override;
+
 
 	};
 

@@ -8,21 +8,10 @@
 
 #include <Rendering/Essentials/ShaderLoader.h>
 #include <Rendering/Essentials/TextureLoader.h>
-#include <Rendering/Core/Camera2D.h>
-#include <Rendering/Core/Renderer.h>
 #include <Rendering/Buffers/Framebuffer.h>
 
 #include <Core/ECS/Entity.h>
 #include <Core/ECS/Components/PhysicsComponent.h>
-
-
-#include <Core/Systems/ScriptingSystem.h>
-#include <Core/Systems/LightingSystem.h>
-#include <Core/Systems/RenderSystem.h>
-#include <Core/Systems/AnimationSystem.h>
-#include <Core/Systems/PhysicsSystem.h>
-#include <core/Systems/RenderShapeSystem.h>
-#include <core/Systems/RenderUISystem.h>
 
 #include <Core/Resources/AssetManager.h>
 
@@ -31,9 +20,6 @@
 
 #include <Core/Scripting/InputManager.h>
 
-#include <Sounds/MusicPlayer/MusicPlayer.h>
-#include <Sounds/SoundPlayer/SoundFxPlayer.h>
-
 #include <Logger/Logger.h>
 
 // TODO: Remove to ImGUI class
@@ -41,7 +27,6 @@
 #include <imgui_internal.h>
 #include <backends/imgui_impl_sdl2.h>
 #include <backends/imgui_impl_opengl3.h>
-#include <SDL_opengl.h>
 // ===========================
 #include "editor/displays/SceneDisplay.h"
 #include "editor/displays/LogDisplay.h"
@@ -63,6 +48,7 @@
 #include "editor/utilities/EditorTheme.h"
 #include "editor/systems/GridSystem.h"
 #include "editor/scene/SceneManager.h"
+#include "editor/utilities/Fonts/IconsFontAwesome5.h"
 
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -563,6 +549,18 @@ namespace otterus_editor {
 		io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
 
 		io.ConfigWindowsMoveFromTitleBarOnly = true;
+
+    	io.Fonts->AddFontDefault();
+    	float baseFontSize = 13.0f;
+    	float iconFontSize = baseFontSize * 2.0f / 3.0f;
+
+    	// merge in icons from Font Awesome
+    	static const ImWchar icons_ranges[] = { ICON_MIN_FA, ICON_MAX_16_FA, 0 };
+    	ImFontConfig icons_config;
+    	icons_config.MergeMode = true;
+    	icons_config.PixelSnapH = true;
+    	icons_config.GlyphMinAdvanceX = iconFontSize;
+    	io.Fonts->AddFontFromFileTTF( FONT_ICON_FILE_NAME_FAS, iconFontSize, &icons_config, icons_ranges );
 
 		EditorTheme::ConfigureFonts(io);
 		EditorTheme::Apply();

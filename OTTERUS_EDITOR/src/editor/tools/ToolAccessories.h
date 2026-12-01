@@ -9,4 +9,13 @@ namespace otterus_editor
 
         NO_TOOL
     };
+
+    enum class GizmoType
+    {
+        TRANSLATE = 0,
+        ROTATE,
+        SCALE,
+
+        NO_GIZMO
+    };
 }

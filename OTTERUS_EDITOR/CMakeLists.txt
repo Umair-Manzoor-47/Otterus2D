@@ -61,6 +61,8 @@ add_executable(OTTERUS_EDITOR
     src/editor/commands/cmds/RectToolCmds.h
     src/editor/commands/cmds/RectToolCmds.cpp
 
+    src/editor/utilities/Fonts/IconsFontAwesome5.h
+
     src/main.cpp
 )
 

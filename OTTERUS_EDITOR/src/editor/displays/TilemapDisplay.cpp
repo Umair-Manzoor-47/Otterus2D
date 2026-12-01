@@ -20,7 +20,10 @@
 #include "editor/scene/SceneObject.h"
 #include "editor/utilities/EditorUtilities.h"
 #include "editor/tools/ToolManager.h"
+#include "editor/tools/ToolAccessories.h"
 #include "editor/tools/CreateTileTool.h"
+#include "editor/utilities/ImGuiUtils.h"
+#include "editor/utilities/Fonts/IconsFontAwesome5.h"
 
 using namespace otterus_core::Systems;
 namespace otterus_editor
@@ -142,6 +145,94 @@ void TilemapDisplay::PanZoomCamera(const glm::vec2 &mousePos) {
 		m_pTilemapCam->SetScreenOffset( screenOffset );
 	}
 	startPos = mousePos;
+}
+
+void TilemapDisplay::DrawToolbar() {
+	ImGui::Separator();
+
+	ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.f);
+	ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, { 4.f, 0.f });
+
+	auto drawDisabledButton = [](const char* label, const char* tooltip) {
+		ImGui::BeginDisabled();
+		ImGui::Button(label);
+		ImGui::EndDisabled();
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+			ImGui::SetTooltip("%s", tooltip);
+	};
+
+	auto& commandManager = COMMAND_MANAGER();
+	if (commandManager.UndoEmpty())
+	{
+		drawDisabledButton("Undo", "Undo [CTRL + Z] - Nothing to undo.");
+	}
+	else
+	{
+		if (ImGui::Button("Undo"))
+			commandManager.Undo();
+		ImGui::SetItemTooltip("Undo [CTRL + Z]");
+	}
+
+	ImGui::SameLine();
+
+	if (commandManager.RedoEmpty())
+	{
+		drawDisabledButton("Redo", "Redo [CTRL + SHIFT + Z] - Nothing to redo.");
+	}
+	else
+	{
+		if (ImGui::Button("Redo"))
+			commandManager.Redo();
+		ImGui::SetItemTooltip("Redo [CTRL + SHIFT + Z]");
+	}
+
+	ImGui::SameLine(0.f, 16.f);
+
+	auto& toolManager = SCENE_MANAGER().GetToolManager();
+	const ToolType activeToolType = toolManager.GetActiveToolType();
+	const GizmoType activeGizmoType = toolManager.GetActiveGizmoType();
+
+	auto drawSelectableButton = [](const char* label, bool active, const char* tooltip, auto&& onSelect) {
+		if (active)
+		{
+			ui::ActiveButton(label);
+		}
+		else if (ImGui::Button(label))
+		{
+			onSelect();
+		}
+		ImGui::SetItemTooltip("%s", tooltip);
+	};
+
+	drawSelectableButton("Translate", activeGizmoType == GizmoType::TRANSLATE,
+		"Translate [W] - Translate/Move game objects",
+		[&toolManager]() { toolManager.SetActiveGizmo(GizmoType::TRANSLATE); });
+
+	ImGui::SameLine();
+
+	drawSelectableButton("Scale", activeGizmoType == GizmoType::SCALE,
+		"Scale [E] - Scale game objects",
+		[&toolManager]() { toolManager.SetActiveGizmo(GizmoType::SCALE); });
+
+	ImGui::SameLine();
+
+	drawDisabledButton("Rotate", "Rotate [R] - Rotates game object - Currently Unavailable.");
+
+	ImGui::SameLine();
+
+	drawSelectableButton("Create Tile", activeToolType == ToolType::CREATE_TILE,
+		"Create Tile [T] - Creates a single tile.",
+		[&toolManager]() { toolManager.SetToolActive(ToolType::CREATE_TILE); });
+
+	ImGui::SameLine();
+
+	drawSelectableButton("Rect Fill", activeToolType == ToolType::RECT_FILL_TILE,
+		"Rect Tile Tool [Y] - Creates tiles inside of created rectangle.",
+		[&toolManager]() { toolManager.SetToolActive(ToolType::RECT_FILL_TILE); });
+
+	ImGui::PopStyleVar(2);
+	ImGui::Separator();
+	ImGui::Spacing();
 }
 
 TilemapDisplay::TilemapDisplay()

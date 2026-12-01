@@ -26,6 +26,12 @@ namespace otterus_editor {
         void Redo();
         void Clear();
 
+        // Check if any commands to undo --> Returns true if empty()
+        bool UndoEmpty() const noexcept { return m_UndoStack.empty(); }
+
+        // Check if any commands to redo --> Returns true if empty()
+        bool RedoEmpty() const noexcept { return m_RedoStack.empty(); }
+
         void Execute(VarCommands<Cmds...>& undoableVariant);
 
     private:

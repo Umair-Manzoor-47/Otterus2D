@@ -21,6 +21,9 @@ namespace otterus_editor
         void LoadNewScene();
         void PanZoomCamera(const glm::vec2& mousePos);
 
+    protected:
+        virtual void DrawToolbar() override;
+
     public:
         TilemapDisplay();
         ~TilemapDisplay() = default;

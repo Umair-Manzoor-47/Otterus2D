@@ -23,6 +23,7 @@ namespace otterus_editor {
 
     void ToolManager::SetToolActive( ToolType toolType )
     {
+        // TODO: Deactivate Gizmo from the Gizmo Map
         for ( const auto& [ eType, tool ] : m_mapTools )
         {
             if ( eType == toolType )
@@ -30,6 +31,19 @@ namespace otterus_editor {
             else
                 tool->Deactivate();
         }
+
+        m_ActiveToolType = toolType;
+    }
+
+    void ToolManager::SetActiveGizmo(GizmoType gizmoType) {
+        for ( const auto& [ eType, tool ] : m_mapTools )
+        {
+                tool->Deactivate();
+        }
+
+        // TODO: Activate Gizmo from the Gizmo Map
+
+        m_ActiveGizmoType = gizmoType;
     }
 
     TileTool* ToolManager::GetActiveTool()

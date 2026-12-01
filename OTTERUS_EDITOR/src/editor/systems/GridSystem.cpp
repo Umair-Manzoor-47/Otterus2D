@@ -12,6 +12,8 @@ namespace otterus_editor {
         : m_RectBatchRenderer{ std::make_unique<otterus_rendering::RectBatchRenderer>()}
     {}
 
+    GridSystem::~GridSystem() = default;
+
     void GridSystem::Update(SceneObject& currentScene, otterus_rendering::Camera2D &camera) {
         auto& assetManager = MAIN_REGISTRY().GetAssetManager();
         const auto& canvas = currentScene.GetCanvas();

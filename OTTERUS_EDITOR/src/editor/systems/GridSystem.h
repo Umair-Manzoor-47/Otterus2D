@@ -14,7 +14,7 @@ namespace otterus_editor {
 
     public:
         GridSystem();
-        ~GridSystem() = default;
+        ~GridSystem();
 
         void Update(class SceneObject& currentScene, otterus_rendering::Camera2D& camera);
     };

@@ -86,7 +86,7 @@ namespace otterus_editor {
 	    ScriptingSystem::RegisterLuaBindings(*lua, runtimeRegistry);
 	    ScriptingSystem::RegisterLuaFunctions(*lua, runtimeRegistry);
 
-	    // We need to initialize all of the physics entities
+	    // We need to initialize all the physics entities
 	    auto physicsEntities = runtimeRegistry.GetRegistry().view<PhysicsComponent>();
 	    const auto& coreGlobals = otterus_core::CoreEngineData::GetInstance();
 
@@ -157,23 +157,20 @@ namespace otterus_editor {
 		mainRegistry.GetSoundPlayer().Stop(-1);
 	}
 
-    void SceneDisplay::Draw()
-    {
-        static bool isOpen{ true };
-        if (!ImGui::Begin("Scene", &isOpen))
-        {
-            ImGui::End();
-            return;
-        }
-
+	void SceneDisplay::DrawToolbar() {
 		auto& mainRegistry = MAIN_REGISTRY();
 		auto& assetManager = mainRegistry.GetAssetManager();
 
 		auto playTexture = assetManager.GetTexture( "play_button" );
 		auto stopTexture = assetManager.GetTexture( "stop_button" );
+		OTTERUS_ASSERT(playTexture && stopTexture);
+
 
 		const auto& tokens = THEME_TOKENS();
 		const auto& metrics = THEME_METRICS();
+
+		ImGui::Separator();
+		ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, {0.f, 0.f});
 		if ( ui::ActiveImageButton( "##PlayButton",
 									(ImTextureID)playTexture->GetID(),
 									ImVec2{
@@ -228,12 +225,25 @@ namespace otterus_editor {
 				ImGui::EndPopup();
 			}
 		}
+		ImGui::Separator();
+		ImGui::PopStyleVar(1);
+	}
 
+    void SceneDisplay::Draw()
+    {
+        static bool isOpen{ true };
+        if (!ImGui::Begin("Scene", &isOpen))
+        {
+            ImGui::End();
+            return;
+        }
+
+		DrawToolbar();
 		RenderScene();
 
         if (ImGui::BeginChild("##SceneChild", ImVec2{ 0.f, 0.f }, false, ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_NoScrollbar))
         {
-        	auto& editorFramebuffers = mainRegistry.GetContext<std::shared_ptr<EditorFramebuffers>>();
+        	auto& editorFramebuffers = MAIN_REGISTRY().GetContext<std::shared_ptr<EditorFramebuffers>>();
         	const auto& fb = editorFramebuffers->mapFramebuffers[ FramebufferType::SCENE ];
             const auto& engineData = otterus_core::CoreEngineData::GetInstance();
 
@@ -271,7 +281,7 @@ namespace otterus_editor {
         ImGui::End();
     }
 
-    void SceneDisplay::RenderScene() {
+    void SceneDisplay::RenderScene() const {
 		auto& mainRegistry = MAIN_REGISTRY();
 		auto& editorFramebuffers = mainRegistry.GetContext<std::shared_ptr<EditorFramebuffers>>();
 		auto& renderer = mainRegistry.GetContext<std::shared_ptr<Renderer>>();
@@ -313,6 +323,7 @@ namespace otterus_editor {
 
 		fb->Unbind();
     }
+
 
     void SceneDisplay::Update()
     {
