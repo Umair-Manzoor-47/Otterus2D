@@ -36,5 +36,8 @@ namespace otterus_editor
 
         virtual void Draw() override;
         virtual void Update() override;
+
+    protected:
+        virtual void DrawToolbar() override;
     };
 }

@@ -347,26 +347,14 @@ namespace otterus_editor {
         }
     }
 
-    void AssetDisplay::Draw() {
-        if ( !ImGui::Begin( "Assets" ) )
-        {
-            m_WindowHovered = false;
-            m_WindowSelected = false;
-            ImGui::End();
-            return;
-        }
+    void AssetDisplay::DrawToolbar() {
+        ImGui::Separator();
 
-        m_WindowHovered = ImGui::IsWindowHovered( ImGuiHoveredFlags_RootAndChildWindows );
-        m_WindowSelected = ImGui::IsWindowFocused( ImGuiFocusedFlags_RootAndChildWindows );
-
-        auto& mainRegistry = MAIN_REGISTRY();
-        auto& assetManager = mainRegistry.GetAssetManager();
-
-        ImGui::Text( "Asset Type" );
+        ImGui::AlignTextToFramePadding();
+        ImGui::TextUnformatted( "Asset Type" );
         ImGui::SameLine( 0.f, 10.f );
         if ( ImGui::BeginCombo( "##AssetType", m_SelectedAssetType.c_str() ) )
         {
-
             for ( const auto& AssetType : m_SelectableTypes )
             {
                 bool isSelected = m_SelectedAssetType == AssetType;
@@ -384,6 +372,24 @@ namespace otterus_editor {
 
             ImGui::EndCombo();
         }
+
+        ImGui::Separator();
+        ImGui::Spacing();
+    }
+
+    void AssetDisplay::Draw() {
+        if ( !ImGui::Begin( "Assets" ) )
+        {
+            m_WindowHovered = false;
+            m_WindowSelected = false;
+            ImGui::End();
+            return;
+        }
+
+        m_WindowHovered = ImGui::IsWindowHovered( ImGuiHoveredFlags_RootAndChildWindows );
+        m_WindowSelected = ImGui::IsWindowFocused( ImGuiFocusedFlags_RootAndChildWindows );
+
+        DrawToolbar();
 
         if ( ImGui::BeginChild( "##AssetTable",
                                 ImVec2{ 0.f, 0.f },

@@ -191,11 +191,67 @@ namespace otterus_editor::ui
         return true;
     }
 
+    void ItemTooltip( const char* tooltip, bool allowWhenDisabled )
+    {
+        if ( !tooltip || tooltip[0] == '\0' )
+            return;
+
+        ImGuiHoveredFlags flags = ImGuiHoveredFlags_ForTooltip;
+        if ( allowWhenDisabled )
+            flags |= ImGuiHoveredFlags_AllowWhenDisabled;
+
+        if ( ImGui::IsItemHovered( flags ) )
+            ImGui::SetTooltip( "%s", tooltip );
+    }
+
     bool ActiveButton( const char* label, const ImVec2& size )
     {
         PushActiveButtonColors( THEME_TOKENS().playActiveBg );
         const bool clicked = ImGui::Button( label, size );
         ImGui::PopStyleColor( 3 );
+        return clicked;
+    }
+
+    bool SelectableButton( const char* label, bool active, const ImVec2& size, const char* tooltip )
+    {
+        const bool clicked = active ? ActiveButton( label, size ) : ImGui::Button( label, size );
+        ItemTooltip( tooltip );
+        return clicked && !active;
+    }
+
+    void DisabledButton( const char* label, const ImVec2& size, const char* tooltip )
+    {
+        ImGui::BeginDisabled();
+        ImGui::Button( label, size );
+        ItemTooltip( tooltip, true );
+        ImGui::EndDisabled();
+    }
+
+    bool IconToggleButton( const char* iconTrue, const char* iconFalse, bool* v,
+                           const ImVec2& size, const char* tooltip )
+    {
+        if ( !v )
+            return false;
+
+        constexpr ImVec4 transparent{ 0.0f, 0.0f, 0.0f, 0.0f };
+        const bool wasActive = *v;
+
+        ImGui::PushStyleVar( ImGuiStyleVar_FrameBorderSize, 0.0f );
+        ImGui::PushStyleColor( ImGuiCol_Button, transparent );
+        ImGui::PushStyleColor( ImGuiCol_ButtonActive, transparent );
+        if ( !wasActive )
+            ImGui::PushStyleColor( ImGuiCol_Text, THEME_TOKENS().mutedText );
+
+        const bool clicked = ImGui::Button( wasActive ? iconTrue : iconFalse, size );
+        if ( clicked )
+            *v = !wasActive;
+
+        if ( !wasActive )
+            ImGui::PopStyleColor();
+        ImGui::PopStyleColor( 2 );
+        ImGui::PopStyleVar();
+
+        ItemTooltip( tooltip );
         return clicked;
     }
 

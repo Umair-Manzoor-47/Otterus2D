@@ -21,7 +21,14 @@ namespace otterus_editor::ui
                        int minVal = 0, int maxVal = 0 );
     bool ColorEdit4U8( const char* id, uint8_t& r, uint8_t& g, uint8_t& b, uint8_t& a );
 
+    void ItemTooltip( const char* tooltip, bool allowWhenDisabled = false );
     bool ActiveButton( const char* label, const ImVec2& size = ImVec2{ 0.0f, 0.0f } );
+    bool SelectableButton( const char* label, bool active, const ImVec2& size = ImVec2{ 0.0f, 0.0f },
+                           const char* tooltip = nullptr );
+    void DisabledButton( const char* label, const ImVec2& size = ImVec2{ 0.0f, 0.0f },
+                         const char* tooltip = nullptr );
+    bool IconToggleButton( const char* iconTrue, const char* iconFalse, bool* v,
+                           const ImVec2& size = ImVec2{ 0.0f, 0.0f }, const char* tooltip = nullptr );
     bool ActiveImageButton( const char* strId, ImTextureID userTextureId, const ImVec2& imageSize,
                             bool active, const ImVec4& activeColor );
 }

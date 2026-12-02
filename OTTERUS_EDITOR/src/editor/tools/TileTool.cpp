@@ -1,5 +1,7 @@
 ﻿#include "TileTool.h"
 #include "Logger/Logger.h"
+#include "editor/scene/SceneManager.h"
+#include "editor/scene/SceneObject.h"
 #include "editor/utilities/EditorUtilities.h"
 #include "Core/ECS/MainRegistry.h"
 #include "Core/Resources/AssetManager.h"
@@ -150,32 +152,6 @@ namespace otterus_editor
         return m_MouseTile->sprite.texture_name;
     }
 
-    void TileTool::SetBoxCollider(int width, int height, const glm::vec2& offset)
-    {
-        m_MouseTile->boxCollider.width = width;
-        m_MouseTile->boxCollider.height = height;
-        m_MouseTile->boxCollider.offset = offset;
-    }
-
-    void TileTool::SetSpriteLayer(int layer)
-    {
-        m_MouseTile->sprite.layer = layer;
-    }
-
-    void TileTool::SetScale(const glm::vec2& scale)
-    {
-        m_MouseTile->transform.scale = scale;
-    }
-
-    void TileTool::SetAnimation(int numFrames, int frameRate, bool isVertical, bool looped, int frameOffset)
-    {
-        m_MouseTile->animation.numFrames = numFrames;
-        m_MouseTile->animation.frameRate = frameRate;
-        m_MouseTile->animation.vertical = isVertical;
-        m_MouseTile->animation.looped = looped;
-        m_MouseTile->animation.frameOffset = frameOffset;
-    }
-
     void TileTool::SetSpriteUVs(int startX, int startY)
     {
         m_MouseTile->sprite.start_x = startX;
@@ -199,26 +175,6 @@ namespace otterus_editor
         sprite.generate_uvs( texture->GetWidth(), texture->GetHeight() );
     }
 
-    void TileTool::SetCollider(bool collider)
-    {
-        m_MouseTile->hasCollider = collider;
-    }
-
-    void TileTool::SetCircle(bool circle)
-    {
-        m_MouseTile->isCircle = circle;
-    }
-
-    void TileTool::SetAnimation(bool animated)
-    {
-        m_MouseTile->hasAnimation = animated;
-    }
-
-    void TileTool::SetPhysics(bool physics)
-    {
-        m_MouseTile->enablePhysics = physics;
-    }
-
     const bool TileTool::SpriteValid() const
     {
         return !m_MouseTile->sprite.texture_name.empty();
@@ -226,6 +182,8 @@ namespace otterus_editor
 
     const bool TileTool::CanDrawOrCreate() const
     {
-        return IsActivated() && !OutOfBounds() && IsOverTilemapWindow() && SpriteValid();
+        const auto currentScene = SCENE_MANAGER().GetCurrentScene();
+        return IsActivated() && !OutOfBounds() && IsOverTilemapWindow() && SpriteValid() &&
+               currentScene && currentScene->HasTileLayers();
     }
 }

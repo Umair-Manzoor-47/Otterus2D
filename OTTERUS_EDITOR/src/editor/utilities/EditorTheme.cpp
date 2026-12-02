@@ -1,9 +1,12 @@
 #include "EditorTheme.h"
+#include "editor/utilities/Fonts/IconsFontAwesome5.h"
 
 #include <SDL.h>
 
 #include <cstdlib>
 #include <filesystem>
+#include <initializer_list>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -71,6 +74,108 @@ namespace otterus_editor
 
         ThemeTokens g_Tokens = BuildTokens( ThemePalette{} );
         ThemeMetrics g_Metrics{};
+
+        std::optional<std::filesystem::path> GetExecutableBasePath()
+        {
+            if ( char* basePath = SDL_GetBasePath() )
+            {
+                std::filesystem::path base{ basePath };
+                SDL_free( basePath );
+                return base;
+            }
+            return std::nullopt;
+        }
+
+        void AppendAssetFontCandidates( std::vector<std::filesystem::path>& out,
+                                        const std::optional<std::filesystem::path>& basePath,
+                                        std::initializer_list<const char*> relativePaths )
+        {
+            if ( basePath )
+            {
+                for ( const char* rel : relativePaths )
+                    out.push_back( *basePath / rel );
+            }
+            for ( const char* rel : relativePaths )
+                out.emplace_back( rel );
+        }
+
+        ImFont* LoadPrimaryFont( ImGuiIO& io, const std::optional<std::filesystem::path>& basePath )
+        {
+            namespace fs = std::filesystem;
+
+            std::vector<fs::path> candidates;
+            AppendAssetFontCandidates( candidates, basePath, {
+                "assets/fonts/Inter-Regular.ttf",
+                "assets/fonts/Roboto-Regular.ttf"
+            } );
+
+#ifdef _WIN32
+            if ( const char* winDir = std::getenv( "WINDIR" ) )
+            {
+                candidates.push_back( fs::path{ winDir } / "Fonts/segoeui.ttf" );
+            }
+            else
+            {
+                candidates.emplace_back( "C:/Windows/Fonts/segoeui.ttf" );
+            }
+#elif defined( __APPLE__ )
+            candidates.emplace_back( "/System/Library/Fonts/SFNS.ttf" );
+            candidates.emplace_back( "/Library/Fonts/Arial.ttf" );
+#else
+            candidates.emplace_back( "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf" );
+            candidates.emplace_back( "/usr/share/fonts/TTF/DejaVuSans.ttf" );
+#endif
+
+            for ( const auto& path : candidates )
+            {
+                std::error_code ec;
+                if ( fs::exists( path, ec ) )
+                {
+                    ImFontConfig cfg{};
+                    cfg.OversampleH = 2;
+                    cfg.OversampleV = 2;
+                    cfg.PixelSnapH = true;
+                    const std::string utf8Path = path.string();
+                    if ( ImFont* font = io.Fonts->AddFontFromFileTTF( utf8Path.c_str(), g_Metrics.fontSize, &cfg ) )
+                        return font;
+                }
+            }
+
+            return io.Fonts->AddFontDefault();
+        }
+
+        void MergeIconFont( ImGuiIO& io, const std::optional<std::filesystem::path>& basePath, ImFont* baseFont )
+        {
+            namespace fs = std::filesystem;
+
+            std::vector<fs::path> iconCandidates;
+            AppendAssetFontCandidates( iconCandidates, basePath, {
+                "assets/fonts/fa-solid-900.ttf"
+            } );
+
+            static const ImWchar iconsRanges[] = { ICON_MIN_FA, ICON_MAX_16_FA, 0 };
+            ImFontConfig iconsConfig{};
+            iconsConfig.MergeMode = true;
+            iconsConfig.PixelSnapH = true;
+            iconsConfig.GlyphMinAdvanceX = g_Metrics.iconFontSize;
+            iconsConfig.GlyphOffset = ImVec2{ 0.0f, g_Metrics.iconGlyphOffsetY };
+            iconsConfig.DstFont = baseFont;
+
+            // ImGui 1.93 forbids MergeMode with explicit SizePixels when DstFont uses ImFontFlags_ImplicitRefSize.
+            const bool hasExplicitRefSize = baseFont && ( baseFont->Flags & ImFontFlags_ImplicitRefSize ) == 0;
+            const float mergedSize = hasExplicitRefSize ? g_Metrics.iconFontSize : 0.0f;
+
+            for ( const auto& path : iconCandidates )
+            {
+                std::error_code ec;
+                if ( fs::exists( path, ec ) )
+                {
+                    const std::string utf8Path = path.string();
+                    if ( io.Fonts->AddFontFromFileTTF( utf8Path.c_str(), mergedSize, &iconsConfig, iconsRanges ) )
+                        return;
+                }
+            }
+        }
     }
 
     void EditorTheme::Apply()
@@ -199,55 +304,9 @@ namespace otterus_editor
 
     void EditorTheme::ConfigureFonts( ImGuiIO& io )
     {
-        namespace fs = std::filesystem;
-
-        std::vector<fs::path> candidates;
-        if ( char* basePath = SDL_GetBasePath() )
-        {
-            const fs::path base{ basePath };
-            SDL_free( basePath );
-            candidates.push_back( base / "assets/fonts/Inter-Regular.ttf" );
-            candidates.push_back( base / "assets/fonts/Roboto-Regular.ttf" );
-        }
-
-        candidates.emplace_back( "assets/fonts/Inter-Regular.ttf" );
-        candidates.emplace_back( "assets/fonts/Roboto-Regular.ttf" );
-
-#ifdef _WIN32
-        if ( const char* winDir = std::getenv( "WINDIR" ) )
-        {
-            candidates.push_back( fs::path{ winDir } / "Fonts/segoeui.ttf" );
-        }
-        else
-        {
-            candidates.emplace_back( "C:/Windows/Fonts/segoeui.ttf" );
-        }
-#elif defined( __APPLE__ )
-        candidates.emplace_back( "/System/Library/Fonts/SFNS.ttf" );
-        candidates.emplace_back( "/Library/Fonts/Arial.ttf" );
-#else
-        candidates.emplace_back( "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf" );
-        candidates.emplace_back( "/usr/share/fonts/TTF/DejaVuSans.ttf" );
-#endif
-
-        for ( const auto& path : candidates )
-        {
-            std::error_code ec;
-            if ( fs::exists( path, ec ) )
-            {
-                ImFontConfig cfg{};
-                cfg.OversampleH = 2;
-                cfg.OversampleV = 2;
-                cfg.PixelSnapH = true;
-                const std::string utf8Path = path.string();
-                if ( io.Fonts->AddFontFromFileTTF( utf8Path.c_str(), g_Metrics.fontSize, &cfg ) != nullptr )
-                {
-                    return;
-                }
-            }
-        }
-
-        io.Fonts->AddFontDefault();
+        const auto basePath = GetExecutableBasePath();
+        ImFont* baseFont = LoadPrimaryFont( io, basePath );
+        MergeIconFont( io, basePath, baseFont );
     }
 
     const ThemeTokens& EditorTheme::GetTokens()

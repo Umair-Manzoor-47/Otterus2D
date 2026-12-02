@@ -1,5 +1,6 @@
 #pragma once
 #include "IDisplay.h"
+#include <imgui.h>
 
 namespace otterus_core::ECS {
     class Entity;
@@ -10,6 +11,7 @@ namespace otterus_editor{
     {
     private:
         std::shared_ptr<otterus_core::ECS::Entity> m_SelectedEntity {nullptr};
+        ImGuiTextFilter m_TextFilter;
         bool m_AddComponent{false};
     private:
         bool OpenTreeNode(otterus_core::ECS::Entity& entity);

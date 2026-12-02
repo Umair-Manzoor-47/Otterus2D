@@ -37,6 +37,7 @@ namespace otterus_editor
 
         void AddNewLayer();
         bool RenameLayer(int index, const std::string& newName);
+        inline bool HasTileLayers() const { return !m_LayerParams.empty(); }
         inline std::vector<otterus_utils::SpriteLayerParams>& GetLayerParams() { return m_LayerParams; }
 
     };

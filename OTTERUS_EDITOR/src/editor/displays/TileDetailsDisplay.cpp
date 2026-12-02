@@ -2,6 +2,7 @@
 #include "editor/utilities/ImGuiUtils.h"
 #include "editor/utilities/EditorTheme.h"
 #include "editor/utilities/DrawComponentUtils.h"
+#include "editor/utilities/Fonts/IconsFontAwesome5.h"
 #include "editor/scene/SceneManager.h"
 #include "editor/scene/SceneObject.h"
 #include "editor/tools/ToolManager.h"
@@ -151,16 +152,18 @@ namespace otterus_editor
                 m_FocusRenameInput = false;
             }
 
-            if ( ImGui::Button( "Add" ) )
+            if ( ImGui::Button( ICON_FA_PLUS_CIRCLE " Add Layer" ) )
             {
                 scene->AddNewLayer();
             }
+            ui::ItemTooltip( "Add Layer" );
 
             ImGui::Spacing();
             ImGui::Separator();
             ImGui::Spacing();
 
-            const float toggleReserve = ui::GetToggleSwitchWidth() + ImGui::GetStyle().ItemSpacing.x * 2.0f;
+            const auto& metrics = THEME_METRICS();
+            const float toggleReserve = metrics.iconButtonSize.x + ImGui::GetStyle().ItemSpacing.x * 2.0f;
             const float itemWidth = std::max( 40.f, ImGui::GetContentRegionAvail().x - toggleReserve );
             auto rView = spriteLayers | std::ranges::views::reverse;
 
@@ -261,7 +264,8 @@ namespace otterus_editor
                 ImGui::SameLine();
 
                 // Layer Visibility
-                ui::ToggleSwitch( "##visible", &spriteLayer.visible );
+                ui::IconToggleButton( ICON_FA_EYE, ICON_FA_EYE_SLASH, &spriteLayer.visible,
+                                      metrics.iconButtonSize, "Toggle Layer Visibility" );
                 ImGui::PopID();
             }
         }

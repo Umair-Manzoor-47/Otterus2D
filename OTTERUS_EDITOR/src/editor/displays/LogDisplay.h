@@ -29,10 +29,12 @@ namespace otterus_editor {
 	private:
 		void GetLogs();
 		void UpdateFilter();
-		void DrawToolbar();
 		void DrawLogList(float reservedHeight);
 		void DrawDetailsSplitter(float availHeight);
 		void DrawDetailsPane();
+
+	protected:
+		void DrawToolbar() override;
 
 	public:
 		LogDisplay();

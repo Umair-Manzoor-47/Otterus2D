@@ -83,7 +83,7 @@ namespace otterus_editor{
 
     void CreateTileTool::Create() {
 
-        if ( OutOfBounds() || !IsActivated() || !SpriteValid() || !m_Registry )
+        if ( !CanDrawOrCreate() || !m_Registry )
             return;
 
         if ( MouseBtnJustPressed( EMouseButton::LEFT ) || MouseBtnPressed( EMouseButton::LEFT ) )
@@ -98,7 +98,7 @@ namespace otterus_editor{
     }
 
     void CreateTileTool::Draw() {
-        if ( !SpriteValid() || !IsActivated() || OutOfBounds() || !m_Camera  )
+        if ( !CanDrawOrCreate() || !m_Camera )
             return;
 
         auto shader = MAIN_REGISTRY().GetAssetManager().GetShader( "basic" );

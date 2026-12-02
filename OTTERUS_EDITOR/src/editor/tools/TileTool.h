@@ -40,20 +40,8 @@ namespace otterus_editor
         void LoadSpriteTextureData(const std::string& textureName);
         const std::string& GetSpriteTexture() const;
 
-        void SetBoxCollider(int width, int height, const glm::vec2& offset);
-        void SetSpriteLayer(int layer);
-        void SetScale(const glm::vec2& scale);
-        void SetAnimation(int numFrames, int frameRate, bool isVertical, bool looped, int frameOffset);
         void SetSpriteUVs(int startX, int startY);
-
-        // TODO: Physics Props
-
         void SetSpriteRect(glm::vec2& spriteRect);
-
-        void SetCollider( bool collider );
-        void SetCircle( bool circle );
-        void SetAnimation( bool animated );
-        void SetPhysics( bool physics );
 
         const bool SpriteValid() const;
 

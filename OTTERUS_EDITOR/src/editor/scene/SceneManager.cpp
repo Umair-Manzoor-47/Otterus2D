@@ -154,9 +154,6 @@ namespace otterus_editor
         if (!m_ToolManager)
             return;
 
-        if (const auto activeTool = m_ToolManager->GetActiveTool())
-        {
-            activeTool->LoadSpriteTextureData(m_CurrentTileset);
-        }
+        m_ToolManager->SetToolsCurrentTileset(tilesetID);
     }
 }

@@ -4,6 +4,7 @@
 #include "Registry.h"
 
 #define MAIN_REGISTRY() otterus_core::ECS::MainRegistry::GetInstance()
+#define ASSET_MANAGER() MAIN_REGISTRY().GetAssetManager()
 
 namespace otterus_resources
 {

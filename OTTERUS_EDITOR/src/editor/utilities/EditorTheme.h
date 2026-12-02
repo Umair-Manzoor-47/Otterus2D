@@ -38,7 +38,13 @@ namespace otterus_editor
         int minWindowHeight = 540;
 
         float fontSize = 19.0f;
+        float iconFontSize = 16.0f;
+        float iconGlyphOffsetY = 1.0f;
         float toolbarIconScale = 0.35f;
+        ImVec2 toolbarButtonSize{ 32.0f, 32.0f };
+        ImVec2 iconButtonSize{ 24.0f, 24.0f };
+        float toolbarItemGap = 4.0f;
+        float toolbarGroupGap = 16.0f;
 
         float propertyLabelMinWidth = 100.0f;
         float propertyLabelFontScale = 6.5f;

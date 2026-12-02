@@ -10,23 +10,30 @@
 #include "editor/tools/TileTool.h"
 #include "editor/tools/ToolManager.h"
 #include "editor/utilities/EditorTheme.h"
+#include "editor/utilities/ImGuiUtils.h"
+#include "editor/utilities/Fonts/IconsFontAwesome5.h"
 
 namespace otterus_editor {
-    void TilesetDisplay::Draw() {
+    void TilesetDisplay::DrawToolbar() {
+        auto& assetManager = ASSET_MANAGER();
 
-        if (!ImGui::Begin("Tileset")) {
-            ImGui::End();
-            return;
-        }
-
-        auto& mainRegistry = MAIN_REGISTRY();
-        auto& assetManager = mainRegistry.GetAssetManager();
-
-        auto tilesets =  otterus_utils::GetKeys(assetManager.GetAllTextures(),
-            [](const auto& pair){return pair.second->IsTileset(); }
+        auto tilesets = otterus_utils::GetKeys(assetManager.GetAllTextures(),
+            [](const auto& pair) { return pair.second->IsTileset(); }
         );
 
-        if (ImGui::BeginCombo("Choose Tileset", m_Tileset.c_str())) {
+        ImGui::Separator();
+        if (ImGui::Button(ICON_FA_PLUS_CIRCLE))
+        {
+            // TODO: Add new tileset functionality
+        }
+        ui::ItemTooltip("Add Tileset");
+        ImGui::SameLine();
+
+        ImGui::AlignTextToFramePadding();
+        ImGui::TextUnformatted("Choose Tileset");
+        ImGui::SameLine();
+
+        if (ImGui::BeginCombo("##Choose_Tileset", m_Tileset.c_str())) {
             for (const auto& tileset : tilesets) {
                 bool isSelected = m_Tileset == tileset;
                 if (ImGui::Selectable(tileset.c_str(), isSelected))
@@ -40,17 +47,29 @@ namespace otterus_editor {
                 }
                 if (isSelected)
                     ImGui::SetItemDefaultFocus();
-
             }
 
             ImGui::EndCombo();
         }
+        ImGui::Separator();
+        ImGui::Spacing();
+    }
+
+    void TilesetDisplay::Draw() {
+
+        if (!ImGui::Begin("Tileset")) {
+            ImGui::End();
+            return;
+        }
+
+        DrawToolbar();
+
         if (m_Tileset.empty()) {
             ImGui::End();
             return;
         }
 
-        const auto& texture = assetManager.GetTexture(m_Tileset);
+        const auto& texture = ASSET_MANAGER().GetTexture(m_Tileset);
         if (!texture) {
             ImGui::End();
             return;
@@ -102,11 +121,7 @@ namespace otterus_editor {
                         ImVec2{ u0, v0 }, ImVec2{ u1, v1 }))
                     {
                         m_Selected = id;
-                        auto activeTool = SCENE_MANAGER().GetToolManager().GetActiveTool();
-                        if (activeTool)
-                        {
-                            activeTool->SetSpriteUVs(j, i);
-                        }
+                        TOOL_MANAGER().SetTileToolStartCoords(j, i);
                     }
 
                     ImGui::PopID();

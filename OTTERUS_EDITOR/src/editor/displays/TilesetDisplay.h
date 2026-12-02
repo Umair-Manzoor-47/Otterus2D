@@ -10,6 +10,9 @@ private:
     std::string m_Tileset{""};
     int m_Selected{ -1 };
 
+protected:
+    virtual void DrawToolbar() override;
+
 public:
     TilesetDisplay()  = default;
     ~TilesetDisplay() = default;

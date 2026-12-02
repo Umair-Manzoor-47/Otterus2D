@@ -9,6 +9,7 @@ namespace otterus_core {
 	{
 	private:
 		float m_DeltaTime, m_ScaledWidth, m_ScaledHeight;
+		float m_Gravity;
 		std::chrono::steady_clock::time_point m_LastUpdate;
 		int m_WindowWidth, m_WindowHeight;
 		int32_t m_VelocityIterations, m_PositionIterations;
@@ -41,10 +42,14 @@ namespace otterus_core {
 
 		inline const int32_t GetVelocityIterations() const { return m_VelocityIterations; }
 		inline const int32_t GetPositionIterations() const { return m_PositionIterations; }
+		inline void SetVelocityIterations( int32_t velocityIterations ) { m_VelocityIterations = velocityIterations; }
+		inline void SetPositionIterations( int32_t positionIterations ) { m_PositionIterations = positionIterations; }
+		inline float GetGravity() const { return m_Gravity; }
+		inline void SetGravity( float gravity ) { m_Gravity = gravity; }
 
 		inline void EnableColliderRender() { m_RenderColliders = true; }
 		inline void DisableColliderRender() { m_RenderColliders = false; }
-		inline const bool RenderCollidersEnabled() { return m_RenderColliders; }
+		inline bool RenderCollidersEnabled() const { return m_RenderColliders; }
 
 		inline void EnablePhysics() { m_PhysicsEnabled = true; }
 		inline void DisablePhysics() { m_PhysicsEnabled = false; }

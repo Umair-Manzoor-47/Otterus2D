@@ -59,7 +59,7 @@ namespace otterus_editor {
 		runtimeRegistry.AddToContext<std::shared_ptr<SceneLighting>>(std::make_shared<SceneLighting>(currentScene->GetLighting()));
 
 		auto physicsWorld =
-			runtimeRegistry.AddToContext<otterus_physics::PhysicsWorld>(std::make_shared<b2World>( b2Vec2{0.f, 9.8f} ));
+			runtimeRegistry.AddToContext<otterus_physics::PhysicsWorld>(std::make_shared<b2World>( b2Vec2{0.f, CORE_GLOBALS().GetGravity()} ));
 
 		auto contactListener =
 			runtimeRegistry.AddToContext<std::shared_ptr<otterus_physics::ContactListener>>(std::make_shared<otterus_physics::ContactListener>());
@@ -149,7 +149,7 @@ namespace otterus_editor {
 		runtimeRegistry.RemoveContext<std::shared_ptr<Camera2D>>();
 		runtimeRegistry.RemoveContext<std::shared_ptr<SceneLighting>>();
 		runtimeRegistry.RemoveContext<std::shared_ptr<sol::state>>();
-		runtimeRegistry.RemoveContext<std::shared_ptr<otterus_physics::PhysicsWorld>>();
+		runtimeRegistry.RemoveContext<otterus_physics::PhysicsWorld>();
 		runtimeRegistry.RemoveContext<std::shared_ptr<otterus_physics::ContactListener>>();
 
 		auto& mainRegistry = MAIN_REGISTRY();
@@ -184,8 +184,7 @@ namespace otterus_editor {
 			LoadScene();
 		}
 
-		if ( ImGui::IsItemHovered( ImGuiHoveredFlags_DelayNormal ) )
-			ImGui::SetTooltip( "Play Scene" );
+		ui::ItemTooltip( "Play Scene" );
 
 		ImGui::SameLine();
 
@@ -202,8 +201,8 @@ namespace otterus_editor {
 			UnloadScene();
 		}
 
-		if ( ImGui::IsItemHovered( ImGuiHoveredFlags_DelayNormal ) )
-			ImGui::SetTooltip( "Stop Scene" );
+		ui::ItemTooltip( "Stop Scene" );
+		ImGui::PopStyleVar(1);
 
 		if ( auto currentScene = SCENE_MANAGER().GetCurrentScene() )
 		{
@@ -226,7 +225,6 @@ namespace otterus_editor {
 			}
 		}
 		ImGui::Separator();
-		ImGui::PopStyleVar(1);
 	}
 
     void SceneDisplay::Draw()

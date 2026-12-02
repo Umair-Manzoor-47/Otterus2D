@@ -7,6 +7,8 @@
 #include "Core/ECS/MetaUtilities.h"
 #include "editor/utilities/ImGuiUtils.h"
 #include "editor/utilities/EditorTheme.h"
+#include "editor/utilities/Fonts/IconsFontAwesome5.h"
+#include <algorithm>
 
 using namespace otterus_core::ECS;
 using namespace entt::literals;
@@ -114,7 +116,7 @@ namespace otterus_editor{
                     }
                 }
 
-                if (!hasError)
+                if (!hasError && id_type != 0)
                 {
                     auto&& storage = registry.storage(id_type);
                     if (!storage)
@@ -258,12 +260,43 @@ namespace otterus_editor{
         }
 
 
+        ImGui::Separator();
+        ImGui::Spacing();
+        ImGui::AlignTextToFramePadding();
+        ImGui::TextUnformatted(ICON_FA_SEARCH);
+        ImGui::SameLine();
+
+        const float clearBtnReserve = m_TextFilter.IsActive()
+            ? (ImGui::CalcTextSize(ICON_FA_TIMES).x + ImGui::GetStyle().FramePadding.x * 2.0f + ImGui::GetStyle().ItemSpacing.x)
+            : 0.0f;
+        ImGui::SetNextItemWidth(std::max(60.0f, ImGui::GetContentRegionAvail().x - clearBtnReserve));
+        if (ImGui::InputTextWithHint("##search_filter", "Filter...", m_TextFilter.InputBuf, IM_COUNTOF(m_TextFilter.InputBuf)))
+        {
+            m_TextFilter.Build();
+        }
+        if (m_TextFilter.IsActive())
+        {
+            ImGui::SameLine();
+            if (ImGui::Button(ICON_FA_TIMES "##clear_hierarchy_filter"))
+            {
+                m_TextFilter.Clear();
+            }
+            ui::ItemTooltip("Clear filter");
+        }
+        ImGui::Spacing();
+        ImGui::Separator();
+
         auto& registery = currentScene->GetRegistry();
         auto sceneEntities = registery.GetRegistry().view<entt::entity>(entt::exclude<ScriptComponent, TileComponent>);
 
         for (auto entity : sceneEntities) {
 
             Entity ent{registery, entity };
+            const auto& name = ent.GetName();
+            const char* displayName = name.empty() ? "GameObject" : name.c_str();
+            if (!m_TextFilter.PassFilter(displayName))
+                continue;
+
             if (OpenTreeNode(ent))
                 ImGui::TreePop();
         }

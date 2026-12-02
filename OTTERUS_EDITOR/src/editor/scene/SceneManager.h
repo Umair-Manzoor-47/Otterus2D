@@ -7,6 +7,7 @@
 
 #define SCENE_MANAGER() otterus_editor::SceneManager::GetInstance()
 #define COMMAND_MANAGER() SCENE_MANAGER().GetCommandManager()
+#define TOOL_MANAGER() SCENE_MANAGER().GetToolManager()
 
 namespace otterus_editor
 {

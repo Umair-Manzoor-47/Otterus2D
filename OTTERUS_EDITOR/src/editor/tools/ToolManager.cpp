@@ -5,13 +5,13 @@
 
 namespace otterus_editor {
     ToolManager::ToolManager()
+        : m_ActiveToolType{ ToolType::NO_TOOL }
+        , m_ActiveGizmoType{ GizmoType::NO_GIZMO }
     {
-        auto createTileTool = std::make_unique<CreateTileTool>();
         m_mapTools.emplace( ToolType::CREATE_TILE, std::make_unique<CreateTileTool>() );
         m_mapTools.emplace( ToolType::RECT_FILL_TILE, std::make_unique<RectFillTool>() );
         // TODO: Add other tools as per need
 
-        SetToolActive( ToolType::RECT_FILL_TILE );
     }
 
     void ToolManager::Update( Canvas& canvas )
@@ -24,6 +24,8 @@ namespace otterus_editor {
     void ToolManager::SetToolActive( ToolType toolType )
     {
         // TODO: Deactivate Gizmo from the Gizmo Map
+        m_ActiveGizmoType = GizmoType::NO_GIZMO;
+
         for ( const auto& [ eType, tool ] : m_mapTools )
         {
             if ( eType == toolType )
@@ -38,12 +40,43 @@ namespace otterus_editor {
     void ToolManager::SetActiveGizmo(GizmoType gizmoType) {
         for ( const auto& [ eType, tool ] : m_mapTools )
         {
-                tool->Deactivate();
+            tool->Deactivate();
         }
+        m_ActiveToolType = ToolType::NO_TOOL;
 
         // TODO: Activate Gizmo from the Gizmo Map
 
         m_ActiveGizmoType = gizmoType;
+    }
+
+    bool ToolManager::SetupTools( otterus_core::ECS::Registry* registry, otterus_rendering::Camera2D* camera )
+    {
+        for ( auto& [ eType, tool ] : m_mapTools )
+        {
+            if ( !tool->SetupTool( registry, camera ) )
+                return false;
+        }
+
+        return true;
+    }
+
+    void ToolManager::SetToolsCurrentTileset( const std::string& tileset )
+    {
+        if ( tileset.empty() )
+            return;
+
+        for ( auto& [ eType, tool ] : m_mapTools )
+        {
+            tool->LoadSpriteTextureData( tileset );
+        }
+    }
+
+    void ToolManager::SetTileToolStartCoords( int x, int y )
+    {
+        for ( auto& [ eType, tool ] : m_mapTools )
+        {
+            tool->SetSpriteUVs( x, y );
+        }
     }
 
     TileTool* ToolManager::GetActiveTool()
