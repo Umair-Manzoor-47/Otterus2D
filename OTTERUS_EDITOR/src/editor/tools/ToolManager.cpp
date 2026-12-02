@@ -1,7 +1,10 @@
 #include "ToolManager.h"
+#include "AbstractTool.h"
 #include "CreateTileTool.h"
+#include "editor/tools/gizmos/Gizmo.h"
 #include "RectFillTool.h"
 #include "ToolAccessories.h"
+#include "gizmos/TranslateGizmo.h"
 
 namespace otterus_editor {
     ToolManager::ToolManager()
@@ -10,20 +13,31 @@ namespace otterus_editor {
     {
         m_mapTools.emplace( ToolType::CREATE_TILE, std::make_unique<CreateTileTool>() );
         m_mapTools.emplace( ToolType::RECT_FILL_TILE, std::make_unique<RectFillTool>() );
+        m_mapGizmos.emplace( GizmoType::TRANSLATE, std::make_unique<TranslateGizmo>() );
         // TODO: Add other tools as per need
 
     }
+
+    ToolManager::~ToolManager() {}
 
     void ToolManager::Update( Canvas& canvas )
     {
         auto activeTool = std::ranges::find_if( m_mapTools, []( const auto& tool ) { return tool.second->IsActivated(); } );
         if ( activeTool != m_mapTools.end() )
             activeTool->second->Update( canvas );
+
+        auto activeGizmo = std::ranges::find_if( m_mapGizmos, []( const auto& gizmo ) { return gizmo.second->IsActivated(); } );
+        if ( activeGizmo != m_mapGizmos.end() )
+            activeGizmo->second->Update( canvas );
     }
 
     void ToolManager::SetToolActive( ToolType toolType )
     {
-        // TODO: Deactivate Gizmo from the Gizmo Map
+        for ( const auto& [ eType, gizmo ] : m_mapGizmos )
+        {
+            gizmo->Deactivate();
+            gizmo->Hide();
+        }
         m_ActiveGizmoType = GizmoType::NO_GIZMO;
 
         for ( const auto& [ eType, tool ] : m_mapTools )
@@ -44,7 +58,16 @@ namespace otterus_editor {
         }
         m_ActiveToolType = ToolType::NO_TOOL;
 
-        // TODO: Activate Gizmo from the Gizmo Map
+        for ( const auto& [ eType, gizmo ] : m_mapGizmos ) {
+            if ( eType == gizmoType ) {
+                gizmo->Activate();
+                gizmo->Show();
+            }
+            else{
+                gizmo->Deactivate();
+                gizmo->Hide();
+            }
+        }
 
         m_ActiveGizmoType = gizmoType;
     }
@@ -54,6 +77,11 @@ namespace otterus_editor {
         for ( auto& [ eType, tool ] : m_mapTools )
         {
             if ( !tool->SetupTool( registry, camera ) )
+                return false;
+        }
+        for ( auto& [ eType, gizmo ] : m_mapGizmos )
+        {
+            if ( !gizmo->SetupTool( registry, camera ) )
                 return false;
         }
 
@@ -86,5 +114,29 @@ namespace otterus_editor {
             return activeTool->second.get();
 
         return nullptr;
+    }
+
+    Gizmo * ToolManager::GetActiveGizmo() {
+        auto activeGizmo = std::ranges::find_if( m_mapGizmos, []( const auto& gizmo ) { return gizmo.second->IsActivated(); } );
+        if ( activeGizmo != m_mapGizmos.end() )
+            return activeGizmo->second.get();
+
+        return nullptr;
+    }
+
+    AbstractTool* ToolManager::GetActiveToolFromAbstract() {
+        if (auto* tool = GetActiveTool())
+            return tool;
+
+        if (auto* gizmo = GetActiveGizmo())
+            return gizmo;
+
+        return nullptr;
+    }
+
+    void ToolManager::SetSelectedEntity(entt::entity entity) {
+        for (auto& [gizmoType, gizmo]: m_mapGizmos) {
+            gizmo->SetSelectedEntity(entity);
+        }
     }
 }

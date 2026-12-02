@@ -30,6 +30,9 @@ namespace otterus_editor
     {
     }
 
+    Gizmo::~Gizmo()
+    {}
+
     Gizmo::Gizmo(const GizmoAxisParams& xAxisParams, const GizmoAxisParams& yAxisParams, bool isOneAxis)
         : AbstractTool()
         , m_XAxisParams{ nullptr }
@@ -59,8 +62,7 @@ namespace otterus_editor
     }
 
     void Gizmo::Draw()
-    {
-    }
+    {}
 
     void Gizmo::SetSelectedEntity(entt::entity entity)
     {
@@ -128,6 +130,66 @@ namespace otterus_editor
 
     void Gizmo::ExamineMousePosition()
     {
+        const auto& mousePos = GetMouseWorldCoords();
+
+        // Checking Hover over the X axis of the param
+        const auto& xAxisTransform = m_XAxisParams->transform;
+        auto& xAxisSprite = m_XAxisParams->sprite;
+
+        if ( mousePos.x >= xAxisTransform.position.x &&
+		 mousePos.x <= ( xAxisTransform.position.x + ( xAxisSprite.width * xAxisTransform.scale.x ) ) &&
+		 mousePos.y >= xAxisTransform.position.y &&
+		 mousePos.y <= ( xAxisTransform.position.y + ( xAxisSprite.height * xAxisTransform.scale.y ) ) )
+	    {
+		    xAxisSprite.color = m_XAxisParams->axisHoveredColor;
+		    m_OverXAxis = true;
+	    }
+	    else if ( m_HoldingX )
+	    {
+		    xAxisSprite.color = m_XAxisParams->axisHoveredColor;
+		    m_OverXAxis = true;
+	    }
+	    else if ( m_HoldingY )
+	    {
+		    xAxisSprite.color = m_XAxisParams->axisDisabledColor;
+		    m_OverXAxis = false;
+	    }
+	    else
+	    {
+		    xAxisSprite.color = m_XAxisParams->axisColor;
+		    m_OverXAxis = false;
+	    }
+
+	    if ( m_OnlyOneAxis )
+		    return;
+
+	    // Check to see if we are hovering the y-axis of the gizmo
+	    const auto& yAxisTransform = m_YAxisParams->transform;
+	    auto& yAxisSprite = m_YAxisParams->sprite;
+
+	    if ( mousePos.x >= yAxisTransform.position.x &&
+		     mousePos.x <= ( yAxisTransform.position.x + ( yAxisSprite.width * yAxisTransform.scale.x ) ) &&
+		     mousePos.y >= yAxisTransform.position.y &&
+		     mousePos.y <= ( yAxisTransform.position.y + ( yAxisSprite.height * yAxisTransform.scale.y ) ) )
+	    {
+		    yAxisSprite.color = m_YAxisParams->axisHoveredColor;
+		    m_OverYAxis = true;
+	    }
+	    else if ( m_HoldingY )
+	    {
+		    yAxisSprite.color = m_YAxisParams->axisHoveredColor;
+		    m_OverYAxis = true;
+	    }
+	    else if ( m_HoldingX )
+	    {
+		    yAxisSprite.color = m_YAxisParams->axisDisabledColor;
+		    m_OverYAxis = false;
+	    }
+	    else
+	    {
+		    yAxisSprite.color = m_YAxisParams->axisColor;
+		    m_OverYAxis = false;
+	    }
     }
 
     float Gizmo::GetDeltaX()
@@ -176,5 +238,39 @@ namespace otterus_editor
 
     void Gizmo::SetGizmoPosition(Entity& entity)
     {
+        float spriteWidth{ 0.f };
+        float spriteHeight{ 0.f };
+
+        if ( const auto* sprite = entity.TryGetComponent<SpriteComponent>() )
+        {
+            spriteWidth = sprite->width;
+            spriteHeight = sprite->height;
+        }
+
+        const auto& selectedTransform = entity.GetComponent<TransformComponent>();
+        if ( !m_OnlyOneAxis )
+        {
+            m_XAxisParams->transform.position =
+                selectedTransform.position + m_XAxisParams->axisOffset +
+                glm::vec2{ ( spriteWidth * selectedTransform.scale.x * 0.5f ),
+                           ( spriteHeight * selectedTransform.scale.y * 0.5f ) -
+                               ( m_XAxisParams->sprite.height * m_XAxisParams->transform.scale.y * 0.5f ) };
+
+            m_YAxisParams->transform.position =
+                selectedTransform.position + m_YAxisParams->axisOffset +
+                glm::vec2{ ( spriteWidth * selectedTransform.scale.x * 0.5f ) -
+                               ( m_YAxisParams->sprite.width * m_YAxisParams->transform.scale.x * 0.5f ),
+                           ( spriteHeight * selectedTransform.scale.y * 0.5f ) -
+                               ( m_YAxisParams->sprite.height * m_YAxisParams->transform.scale.y ) };
+        }
+        else
+        {
+            m_XAxisParams->transform.position =
+                selectedTransform.position + m_XAxisParams->axisOffset +
+                glm::vec2{ ( spriteWidth * selectedTransform.scale.x * 0.5f ) -
+                               -( m_XAxisParams->sprite.width * m_XAxisParams->transform.scale.x * 0.5f ),
+                           ( spriteHeight * selectedTransform.scale.y * 0.5f ) -
+                               ( m_XAxisParams->sprite.height * m_XAxisParams->transform.scale.y * 0.5f ) };
+        }
     }
 }

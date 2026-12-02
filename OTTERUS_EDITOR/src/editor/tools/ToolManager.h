@@ -2,6 +2,7 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <entt/entt.hpp>
 
 namespace otterus_core::ECS
 {
@@ -15,9 +16,10 @@ namespace otterus_rendering
 
 namespace otterus_editor
 {
-
+    class AbstractTool;
     struct Canvas;
     class TileTool;
+    class Gizmo;
     enum class ToolType;
     enum class GizmoType;
 
@@ -25,13 +27,14 @@ namespace otterus_editor
     {
     private:
         std::map<ToolType, std::unique_ptr<TileTool>> m_mapTools;
+        std::map<GizmoType, std::unique_ptr<Gizmo>> m_mapGizmos;
 
         ToolType m_ActiveToolType;
         GizmoType m_ActiveGizmoType;
 
     public:
         ToolManager();
-        ~ToolManager() = default;
+        ~ToolManager();
 
         void Update( Canvas& canvas );
 
@@ -42,6 +45,11 @@ namespace otterus_editor
         void SetTileToolStartCoords( int x, int y );
 
         TileTool* GetActiveTool();
+        Gizmo* GetActiveGizmo();
+
+        AbstractTool* GetActiveToolFromAbstract();
+
+        void SetSelectedEntity(entt::entity entity);
 
         inline ToolType GetActiveToolType () const { return m_ActiveToolType; }
         inline GizmoType GetActiveGizmoType () const { return m_ActiveGizmoType; }

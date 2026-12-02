@@ -19,6 +19,7 @@
 #include "editor/scene/SceneManager.h"
 #include "editor/scene/SceneObject.h"
 #include "editor/utilities/EditorUtilities.h"
+#include "editor/tools/gizmos/Gizmo.h"
 #include "editor/tools/ToolManager.h"
 #include "editor/tools/ToolAccessories.h"
 #include "editor/tools/CreateTileTool.h"
@@ -39,6 +40,7 @@ void TilemapDisplay::RenderTilemap()
 	auto& renderUISystem = mainRegistry.GetContext<std::shared_ptr<RenderUISystem>>();
 	auto& renderShapeSystem = mainRegistry.GetContext<std::shared_ptr<RenderShapeSystem>>();
 
+	auto activeGizmo = TOOL_MANAGER().GetActiveGizmo();
 	const auto& fb = editorFramebuffers->mapFramebuffers[ FramebufferType::TILEMAP ];
 
 	fb->CheckResize();
@@ -60,10 +62,14 @@ void TilemapDisplay::RenderTilemap()
 	renderShapeSystem->Update(currentScene->GetRegistry(), *m_pTilemapCam);
 	renderUISystem->Update( currentScene->GetRegistry());
 
-	auto activeTool = SCENE_MANAGER().GetToolManager().GetActiveTool();
+	auto activeTool = TOOL_MANAGER().GetActiveTool();
 	if (activeTool)
 	{
 		activeTool->Draw();
+	}
+
+	if (activeGizmo) {
+		activeGizmo->Draw();
 	}
 
 	fb->Unbind();
@@ -253,7 +259,7 @@ void TilemapDisplay::Draw()
 		auto relativePos = ImGui::GetCursorScreenPos();
 		auto windowPos = ImGui::GetWindowPos();
 
-		if (auto activeTool = SCENE_MANAGER().GetToolManager().GetActiveTool())
+		if (auto activeTool = TOOL_MANAGER().GetActiveToolFromAbstract())
 		{
 			activeTool->SetRelativeCoords( glm::vec2{ relativePos.x, relativePos.y } );
 			activeTool->SetCursorCoords( glm::vec2{ io.MousePos.x, io.MousePos.y } );
@@ -293,7 +299,7 @@ void TilemapDisplay::Update()
 	if (!currentScene)
 		return;
 
-	auto activeTool = SCENE_MANAGER().GetToolManager().GetActiveTool();
+	auto activeTool = TOOL_MANAGER().GetActiveTool();
 	if (activeTool && activeTool->IsOverTilemapWindow() && !ImGui::GetDragDropPayload())
 	{
 		PanZoomCamera(activeTool->GetMouseScreenCoords());
@@ -302,6 +308,13 @@ void TilemapDisplay::Update()
 		activeTool->Create();
 	}
 
+
+	auto activeGizmo = TOOL_MANAGER().GetActiveGizmo();
+	if (activeGizmo && activeGizmo->IsOverTilemapWindow() && !ImGui::GetDragDropPayload())
+	{
+		PanZoomCamera(activeGizmo->GetMouseScreenCoords());
+		activeGizmo->Update(currentScene->GetCanvas());
+	}
 	m_pTilemapCam->Update();
 
 	auto& keyboard = INPUT_MANAGER().GetKeyboard();

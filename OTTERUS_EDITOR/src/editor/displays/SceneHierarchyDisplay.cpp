@@ -9,6 +9,7 @@
 #include "editor/utilities/EditorTheme.h"
 #include "editor/utilities/Fonts/IconsFontAwesome5.h"
 #include <algorithm>
+#include "editor/tools/ToolManager.h"
 
 using namespace otterus_core::ECS;
 using namespace entt::literals;
@@ -38,6 +39,7 @@ namespace otterus_editor{
 
         if (ImGui::IsItemClicked()) {
             m_SelectedEntity = std::make_shared<Entity>( SCENE_MANAGER().GetCurrentScene()->GetRegistry(), entity.GetEntity() );
+            TOOL_MANAGER().SetSelectedEntity(entity.GetEntity());
         }
 
         ImGui::PopID();

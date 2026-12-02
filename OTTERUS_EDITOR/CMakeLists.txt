@@ -50,8 +50,12 @@ add_executable(OTTERUS_EDITOR
     src/editor/tools/ToolAccessories.h
     src/editor/tools/ToolManager.h
     src/editor/tools/ToolManager.cpp
+
+    # Gizmos
     src/editor/tools/gizmos/Gizmo.h
     src/editor/tools/gizmos/Gizmo.cpp
+    src/editor/tools/gizmos/TranslateGizmo.h
+    src/editor/tools/gizmos/TranslateGizmo.cpp
 
     #Commands
     src/editor/commands/AbstractCommandManager.h

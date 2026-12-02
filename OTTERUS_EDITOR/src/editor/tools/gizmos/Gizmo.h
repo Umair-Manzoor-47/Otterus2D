@@ -21,6 +21,7 @@ namespace otterus_editor
     {
     public:
         Gizmo();
+        ~Gizmo();
         Gizmo(const GizmoAxisParams& xAxisParams, const GizmoAxisParams& yAxisParams, bool isOneAxis);
 
         virtual void Update(Canvas& canvas) override;
