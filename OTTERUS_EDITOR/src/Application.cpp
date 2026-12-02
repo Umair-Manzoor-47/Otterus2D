@@ -348,10 +348,15 @@ namespace otterus_editor {
         };
 
         const EmbeddedTexture textures[] = {
-            { "play_button", play_button, sizeof(play_button) },
-            { "stop_button", stop_button, sizeof(stop_button) },
-            { "music_icon",  music_icon,  sizeof(music_icon) },
-            { "scene_icon",  scene_icon,  sizeof(scene_icon) },
+            { "play_button",   play_button,   sizeof(play_button) },
+            { "stop_button",   stop_button,   sizeof(stop_button) },
+            { "music_icon",    music_icon,    sizeof(music_icon) },
+            { "scene_icon",    scene_icon,    sizeof(scene_icon) },
+            { "x_axis_arrow",  x_axis_arrow,  x_axis_arrow_size },
+            { "y_axis_arrow",  y_axis_arrow,  y_axis_arrow_size },
+            { "x_axis_scale",  x_axis_scale,  x_axis_scale_size },
+            { "y_axis_scale",  y_axis_scale,  y_axis_scale_size },
+            { "rotate_tool",   rotate_tool,   rotate_tool_size },
         };
 
         auto& assetManager = MAIN_REGISTRY().GetAssetManager();

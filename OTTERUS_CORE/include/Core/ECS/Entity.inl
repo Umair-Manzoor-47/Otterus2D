@@ -30,6 +30,13 @@ namespace otterus_core::ECS {
 	}
 
 	template <typename TComponent>
+	TComponent* Entity::TryGetComponent()
+	{
+		auto& registry = m_registry.GetRegistry();
+		return registry.try_get<TComponent>( m_entity );
+	}
+
+	template <typename TComponent>
 	bool Entity::HasComponent() {
 		auto& registry = m_registry.GetRegistry();
 		return registry.all_of<TComponent>(m_entity);
