@@ -16,12 +16,12 @@
 </p>
 
 <p align="center">
-  <img src="docs/media/CozyScene.gif" alt="Cozy scene running on Otterus2D" width="720">
+  <img src="docs/media/CozyScene.gif" alt="Cozy scene (day) running on Otterus2D" width="48%">
+  <img src="docs/media/CozySceneNight.gif" alt="Cozy scene (night) running on Otterus2D" width="48%">
   <br>
-  <em>A demo scene running on Otterus2D: tilemap, animated sprites, particle weather, and spatial audio, all driven by Lua scripts.</em>
+  <em>Cozy scene (day &amp; night) running on Otterus2D: tilemap, animated sprites, particle weather, and spatial audio, all driven by Lua scripts.</em>
 </p>
 
----
 ## Features
 
 | Area | What it does |
@@ -37,8 +37,6 @@
 ## Documentation
 
 Guides and references are in the [Otterus2D docs repository](https://github.com/Umair-Manzoor-47/Otterus2D-docs): a getting-started walkthrough, architecture notes (subsystem boundaries, library layering, frame lifecycle), the ECS component and Lua API reference, and short how-to recipes for collisions, audio, and custom cameras.
-
----
 
 ## Getting Started
 
@@ -78,8 +76,6 @@ A post-build step copies the required runtime DLLs next to the executable, so th
 
 For a Debug build, use `.\build\bin\Debug\OTTERUS_EDITOR.exe`.
 
----
-
 ### Building with CMake directly
 
 If you already have vcpkg set up and `VCPKG_ROOT` defined, you can skip `build.bat`:
@@ -101,8 +97,6 @@ cmake --build build --config Release
 
 Select the `OTTERUS_EDITOR` target and run it with **Shift + F10**.
 
----
-
 ## Libraries
 
 | Library | Version | Source | Used for |
@@ -120,16 +114,13 @@ Select the `OTTERUS_EDITOR` target and run it with **Shift + F10**.
 | SOIL / stb | n/a | In-tree | Image decoding and texture loading |
 
 ## Roadmap
-
-- [ ] UI system (layout containers, buttons, sliders, input fields)
-- [ ] Editor panels: scene hierarchy, component inspector, asset browser
-- [ ] Decouple the editor from the engine
+- [ ] Asset Pipeline
+- [ ] Directory Watcher
 - [ ] Linux build support
 - [ ] Automated tests and CI
 
 ## Links
 
 - **Author:** Umair Manzoor ([LinkedIn](https://www.linkedin.com/in/umair-manzoor/))
-<!-- - **Devlog:** `[TODO: YouTube link]` -->
 - **Issues:** [github.com/Umair-Manzoor-47/Otterus2D/issues](https://github.com/Umair-Manzoor-47/Otterus2D/issues)
 - **License:** [MIT](LICENSE)
