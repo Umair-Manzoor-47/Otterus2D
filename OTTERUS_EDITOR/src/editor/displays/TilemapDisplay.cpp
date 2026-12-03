@@ -203,7 +203,11 @@ void TilemapDisplay::DrawToolbar() {
 
 	ImGui::SameLine();
 
-	ui::DisabledButton(ICON_FA_CIRCLE_NOTCH, btnSize, "Rotate [R] - Rotates game object - Currently Unavailable.");
+	if (ui::SelectableButton(ICON_FA_CIRCLE_NOTCH, activeGizmoType == GizmoType::ROTATE, btnSize,
+			"Rotate [R] - Rotates game object."))
+	{
+		toolManager.SetActiveGizmo(GizmoType::ROTATE);
+	}
 
 	ImGui::SameLine(0.f, metrics.toolbarGroupGap);
 

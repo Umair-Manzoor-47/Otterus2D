@@ -144,7 +144,7 @@ namespace otterus_core::ECS
 			.AddKeyValuePair( "group", attributes.objectData.group )
 			.AddKeyValuePair( "isCollider", attributes.objectData.isCollider )
 			.AddKeyValuePair( "isTrigger", attributes.objectData.isTrigger )
-			.AddKeyValuePair( "isFriendly", attributes.objectData.isTrigger )
+			.AddKeyValuePair( "isFriendly", attributes.objectData.isFriendly )
 			.EndObject()
 			.EndObject()
 			.EndObject();
@@ -207,8 +207,20 @@ namespace otterus_core::ECS
 
 		sprite.start_x = jsonValue[ "start_x" ].GetInt();
 		sprite.start_y = jsonValue[ "start_y" ].GetInt();
-		sprite.layer = jsonValue[ "layer" ].GetInt(), sprite.isHidden = jsonValue[ "isHidden" ].GetBool();
+		sprite.layer = jsonValue[ "layer" ].GetInt();
+		sprite.isHidden = jsonValue[ "isHidden" ].GetBool();
 		sprite.texture_name = jsonValue[ "texture_name" ].GetString();
+
+		if ( jsonValue.HasMember( "color" ) && jsonValue[ "color" ].IsObject() )
+		{
+			const auto& color = jsonValue[ "color" ];
+			sprite.color = otterus_rendering::Color{
+				.r = static_cast<GLubyte>( color[ "r" ].GetInt() ),
+				.g = static_cast<GLubyte>( color[ "g" ].GetInt() ),
+				.b = static_cast<GLubyte>( color[ "b" ].GetInt() ),
+				.a = static_cast<GLubyte>( color[ "a" ].GetInt() )
+			};
+		}
 	}
 
 	void ComponentSerializer::DeserializeComponent( const rapidjson::Value& jsonValue, AnimationComponent& animation )
@@ -251,6 +263,69 @@ namespace otterus_core::ECS
 
 	void ComponentSerializer::DeserializeComponent( const rapidjson::Value& jsonValue, PhysicsComponent& physics )
 	{
+		if ( !jsonValue.HasMember( "attributes" ) || !jsonValue[ "attributes" ].IsObject() )
+			return;
+
+		const auto& attrs = jsonValue[ "attributes" ];
+		auto& attributes = physics.GetChangableAttributes();
+
+		if ( attrs.HasMember( "type" ) && attrs[ "type" ].IsString() )
+			attributes.type = otterus_physics::GetRigidBodyTypeByString( attrs[ "type" ].GetString() );
+		if ( attrs.HasMember( "density" ) && attrs[ "density" ].IsNumber() )
+			attributes.density = attrs[ "density" ].GetFloat();
+		if ( attrs.HasMember( "friction" ) && attrs[ "friction" ].IsNumber() )
+			attributes.friction = attrs[ "friction" ].GetFloat();
+		if ( attrs.HasMember( "restitution" ) && attrs[ "restitution" ].IsNumber() )
+			attributes.restitution = attrs[ "restitution" ].GetFloat();
+		if ( attrs.HasMember( "restitutionThreshold" ) && attrs[ "restitutionThreshold" ].IsNumber() )
+			attributes.restitutionThreshold = attrs[ "restitutionThreshold" ].GetFloat();
+		if ( attrs.HasMember( "radius" ) && attrs[ "radius" ].IsNumber() )
+			attributes.radius = attrs[ "radius" ].GetFloat();
+		if ( attrs.HasMember( "gravityScale" ) && attrs[ "gravityScale" ].IsNumber() )
+			attributes.gravityScale = attrs[ "gravityScale" ].GetFloat();
+
+		if ( attrs.HasMember( "position" ) && attrs[ "position" ].IsObject() )
+			attributes.position = glm::vec2{ attrs[ "position" ][ "x" ].GetFloat(), attrs[ "position" ][ "y" ].GetFloat() };
+		if ( attrs.HasMember( "scale" ) && attrs[ "scale" ].IsObject() )
+			attributes.scale = glm::vec2{ attrs[ "scale" ][ "x" ].GetFloat(), attrs[ "scale" ][ "y" ].GetFloat() };
+		if ( attrs.HasMember( "boxSize" ) && attrs[ "boxSize" ].IsObject() )
+			attributes.boxSize = glm::vec2{ attrs[ "boxSize" ][ "x" ].GetFloat(), attrs[ "boxSize" ][ "y" ].GetFloat() };
+		if ( attrs.HasMember( "offset" ) && attrs[ "offset" ].IsObject() )
+			attributes.offset = glm::vec2{ attrs[ "offset" ][ "x" ].GetFloat(), attrs[ "offset" ][ "y" ].GetFloat() };
+
+		if ( attrs.HasMember( "circle" ) && attrs[ "circle" ].IsBool() )
+			attributes.circle = attrs[ "circle" ].GetBool();
+		if ( attrs.HasMember( "boxShape" ) && attrs[ "boxShape" ].IsBool() )
+			attributes.boxShape = attrs[ "boxShape" ].GetBool();
+		if ( attrs.HasMember( "fixedRotation" ) && attrs[ "fixedRotation" ].IsBool() )
+			attributes.fixedRotation = attrs[ "fixedRotation" ].GetBool();
+		if ( attrs.HasMember( "isSensor" ) && attrs[ "isSensor" ].IsBool() )
+			attributes.isSensor = attrs[ "isSensor" ].GetBool();
+
+		if ( attrs.HasMember( "filterCategory" ) && attrs[ "filterCategory" ].IsUint() )
+			attributes.filterCategory = static_cast<uint16_t>( attrs[ "filterCategory" ].GetUint() );
+		if ( attrs.HasMember( "filterMask" ) && attrs[ "filterMask" ].IsUint() )
+			attributes.filterMask = static_cast<uint16_t>( attrs[ "filterMask" ].GetUint() );
+		if ( attrs.HasMember( "groupIndex" ) && attrs[ "groupIndex" ].IsInt() )
+			attributes.groupIndex = static_cast<int16_t>( attrs[ "groupIndex" ].GetInt() );
+
+		if ( attrs.HasMember( "objectData" ) && attrs[ "objectData" ].IsObject() )
+		{
+			const auto& obj = attrs[ "objectData" ];
+			if ( obj.HasMember( "tag" ) && obj[ "tag" ].IsString() )
+				attributes.objectData.tag = obj[ "tag" ].GetString();
+			if ( obj.HasMember( "group" ) && obj[ "group" ].IsString() )
+				attributes.objectData.group = obj[ "group" ].GetString();
+			if ( obj.HasMember( "isCollider" ) && obj[ "isCollider" ].IsBool() )
+				attributes.objectData.isCollider = obj[ "isCollider" ].GetBool();
+			if ( obj.HasMember( "isTrigger" ) && obj[ "isTrigger" ].IsBool() )
+				attributes.objectData.isTrigger = obj[ "isTrigger" ].GetBool();
+			if ( obj.HasMember( "isFriendly" ) && obj[ "isFriendly" ].IsBool() )
+				attributes.objectData.isFriendly = obj[ "isFriendly" ].GetBool();
+		}
+
+		if ( auto* userData = physics.GetUserData() )
+			userData->userData = attributes.objectData;
 	}
 
 	void ComponentSerializer::DeserializeComponent( const rapidjson::Value& jsonValue, RigidBodyComponent& rigidBody )

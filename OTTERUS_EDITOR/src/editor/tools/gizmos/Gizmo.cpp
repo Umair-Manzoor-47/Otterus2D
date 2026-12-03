@@ -268,7 +268,7 @@ namespace otterus_editor
             m_XAxisParams->transform.position =
                 selectedTransform.position + m_XAxisParams->axisOffset +
                 glm::vec2{ ( spriteWidth * selectedTransform.scale.x * 0.5f ) -
-                               -( m_XAxisParams->sprite.width * m_XAxisParams->transform.scale.x * 0.5f ),
+                               ( m_XAxisParams->sprite.width * m_XAxisParams->transform.scale.x * 0.5f ),
                            ( spriteHeight * selectedTransform.scale.y * 0.5f ) -
                                ( m_XAxisParams->sprite.height * m_XAxisParams->transform.scale.y * 0.5f ) };
         }

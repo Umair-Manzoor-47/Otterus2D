@@ -4,6 +4,8 @@
 #include "editor/tools/gizmos/Gizmo.h"
 #include "RectFillTool.h"
 #include "ToolAccessories.h"
+#include "gizmos/RotateGizmo.h"
+#include "gizmos/ScaleGizmo.h"
 #include "gizmos/TranslateGizmo.h"
 
 namespace otterus_editor {
@@ -14,6 +16,8 @@ namespace otterus_editor {
         m_mapTools.emplace( ToolType::CREATE_TILE, std::make_unique<CreateTileTool>() );
         m_mapTools.emplace( ToolType::RECT_FILL_TILE, std::make_unique<RectFillTool>() );
         m_mapGizmos.emplace( GizmoType::TRANSLATE, std::make_unique<TranslateGizmo>() );
+        m_mapGizmos.emplace( GizmoType::SCALE, std::make_unique<ScaleGizmo>() );
+        m_mapGizmos.emplace( GizmoType::ROTATE, std::make_unique<RotateGizmo>() );
         // TODO: Add other tools as per need
 
     }
