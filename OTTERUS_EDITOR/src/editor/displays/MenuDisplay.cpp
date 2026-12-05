@@ -8,6 +8,7 @@
 #include <imgui.h>
 #include <SDL.h>
 
+#include "Core/Loaders/SceneLoader.h"
 #include "OtterusFileSystem/Dialogs/FileDialog.h"
 #include "editor/utilities/ImGuiUtils.h"
 #include "editor/utilities/Fonts/IconsFontAwesome5.h"
@@ -47,18 +48,20 @@ namespace otterus_editor
 
                     if (!file.empty())
                     {
+                        SCENE_MANAGER().AddScene("_ContainerScene");
+                        SCENE_MANAGER().SetCurrentScene("_ContainerScene");
                         auto currentScene = SCENE_MANAGER().GetCurrentScene();
                         if ( currentScene )
                         {
-                            otterus_core::Loaders::TilemapLoader tl{};
-                            if ( !tl.LoadTilemap( currentScene->GetRegistry(), file, true ) )
+                            otterus_core::Loaders::SceneLoader sl{};
+                            if ( !sl.LoadScene( currentScene->GetRegistry(), file, true ) )
                             {
-                                OTTERUS_ERROR( "Failed to load tilemap." );
+                                OTTERUS_ERROR( "Failed to load Scene." );
                             }
                         }
                         else
                         {
-                            OTTERUS_ERROR( "Failed to load tilemap. No active scene." );
+                            OTTERUS_ERROR( "Failed to load Scene. No active scene." );
                         }
                     }
                 }
@@ -72,15 +75,16 @@ namespace otterus_editor
                         auto currentScene = SCENE_MANAGER().GetCurrentScene();
                         if (currentScene)
                         {
-                            otterus_core::Loaders::TilemapLoader tl{};
-                            if (!tl.SaveTilemap(currentScene->GetRegistry(), file, true))
+                            otterus_core::Loaders::SceneLoader sl{};
+                            if (!sl.SaveScene(currentScene->GetRegistry(), file, true))
                             {
-                                OTTERUS_ERROR( "Failed to save tilemap." );
+                                OTTERUS_ERROR( "Failed to save Scene." );
                             }
+                            // TODO : Move tilemap loading to a separate menu section
                         }
                         else
                         {
-                            OTTERUS_ERROR( "Failed to save tilemap. No active scene." );
+                            OTTERUS_ERROR( "Failed to save scene. No active scene." );
                         }
                     }
                 }

@@ -5,8 +5,18 @@
 
 namespace otterus_core::ECS
 {
+	void ComponentSerializer::SerializeComponent(otterus_filesystem::JSONSerializer &serializer,
+		const Identification &identification) {
+
+			serializer.StartNewObject( "identification" )
+		.AddKeyValuePair( "entity_id", identification.entity_id )
+		.AddKeyValuePair( "name", identification.name )
+		.AddKeyValuePair( "group", identification.group )
+		.EndObject();
+	}
+
     void ComponentSerializer::SerializeComponent(otterus_filesystem::JSONSerializer& serializer,
-        const TransformComponent& transform)
+	                                             const TransformComponent& transform)
     {
             serializer.StartNewObject( "transform" )
         .StartNewObject( "position" )
@@ -184,6 +194,13 @@ namespace otterus_core::ECS
 			.AddKeyValuePair( "outerAngle", light.outerAngle )
 			.AddKeyValuePair( "castShadows", light.castShadows )
 			.EndObject();
+	}
+
+	void ComponentSerializer::DeserializeComponent(const rapidjson::Value &jsonValue, Identification &identification) {
+
+		identification.entity_id = jsonValue[ "entity_id" ].GetInt();;
+		identification.name = jsonValue[ "name" ].GetString() ;
+		identification.group = jsonValue[ "group" ].GetString();
 	}
 
 	void ComponentSerializer::DeserializeComponent( const rapidjson::Value& jsonValue, TransformComponent& transform )

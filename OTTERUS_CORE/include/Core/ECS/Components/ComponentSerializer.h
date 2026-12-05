@@ -26,6 +26,7 @@ namespace otterus_core::ECS
         template <typename TComponent, typename TTable>
         static void Deserialize( const TTable& table, TComponent& component );;
     private:
+        static void SerializeComponent( otterus_filesystem::JSONSerializer& serializer, const Identification& identification );
         static void SerializeComponent( otterus_filesystem::JSONSerializer& serializer, const TransformComponent& transform );
         static void SerializeComponent( otterus_filesystem::JSONSerializer& serializer, const SpriteComponent& sprite );
         static void SerializeComponent( otterus_filesystem::JSONSerializer& serializer, const AnimationComponent& animation );
@@ -38,6 +39,7 @@ namespace otterus_core::ECS
         static void SerializeComponent( otterus_filesystem::JSONSerializer& serializer, const RigidBodyComponent& rigidBody );
         static void SerializeComponent( otterus_filesystem::JSONSerializer& serializer, const LightComponent& light );
 
+        static void DeserializeComponent( const rapidjson::Value& jsonValue, Identification& identification );
         static void DeserializeComponent( const rapidjson::Value& jsonValue, TransformComponent& transform );
         static void DeserializeComponent( const rapidjson::Value& jsonValue, SpriteComponent& sprite );
         static void DeserializeComponent( const rapidjson::Value& jsonValue, AnimationComponent& animation );

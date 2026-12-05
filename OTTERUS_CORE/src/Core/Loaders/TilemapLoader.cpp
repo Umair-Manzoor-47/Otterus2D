@@ -1,5 +1,4 @@
-﻿#pragma once
-#include "Core/Loaders/TilemapLoader.h"
+﻿#include "Core/Loaders/TilemapLoader.h"
 #include "Core/ECS/Components/ComponentSerializer.h"
 #include "Core/ECS/Registry.h"
 #include "Core/ECS/Entity.h"

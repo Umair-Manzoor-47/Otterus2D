@@ -240,7 +240,6 @@ namespace otterus_editor {
     	otterus_core::CoreEngineData::RegisterMetaFunctions();
 
     	//TODO: REMOVE
-    	SCENE_MANAGER().AddScene("DefaultScene");
     	SCENE_MANAGER().AddScene("Splash");
     	SCENE_MANAGER().AddScene("MainMenu");
 

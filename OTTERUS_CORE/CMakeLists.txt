@@ -35,8 +35,11 @@ add_library(OTTERUS_CORE STATIC
     include/Core/ECS/Components/ComponentSerializer.h
     include/Core/ECS/Components/ComponentSerializer.inl
 
+    #Loader
     src/Core/Loaders/TilemapLoader.cpp
     include/Core/Loaders/TilemapLoader.h
+    src/Core/Loaders/SceneLoader.cpp
+    include/Core/Loaders/SceneLoader.h
 
     src/Core/ECS/Entity.cpp
     src/Core/ECS/MainRegistry.cpp
