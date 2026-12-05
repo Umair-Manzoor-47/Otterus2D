@@ -104,7 +104,7 @@ namespace otterus_editor
     void Gizmo::Init(const std::string& xAxisTextureName, const std::string& yAxisTextureName)
     {
         m_XAxisParams->sprite.texture_name = xAxisTextureName;
-        auto XAxisTexture = MAIN_REGISTRY().GetAssetManager().GetTexture( xAxisTextureName );
+        auto XAxisTexture = MAIN_REGISTRY().GetAssetManager().GetEditorTexture( xAxisTextureName );
         OTTERUS_ASSERT( XAxisTexture && "Texture must exist!" );
         m_XAxisParams->sprite.width = XAxisTexture->GetWidth();
         m_XAxisParams->sprite.height = XAxisTexture->GetHeight();
@@ -116,7 +116,7 @@ namespace otterus_editor
         {
             // Setup y-axis
             m_YAxisParams->sprite.texture_name = yAxisTextureName;
-            auto yAxisTexture = MAIN_REGISTRY().GetAssetManager().GetTexture( yAxisTextureName );
+            auto yAxisTexture = MAIN_REGISTRY().GetAssetManager().GetEditorTexture( yAxisTextureName );
             OTTERUS_ASSERT( yAxisTexture && "Texture must exist!" );
             m_YAxisParams->sprite.width = yAxisTexture->GetWidth();
             m_YAxisParams->sprite.height = yAxisTexture->GetHeight();

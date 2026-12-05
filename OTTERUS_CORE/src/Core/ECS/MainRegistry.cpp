@@ -1,9 +1,10 @@
 #include "MainRegistry.h"
-#include "../Resources/AssetManager.h"
+#include "Core/Resources/AssetManager.h"
 #include <Logger/Logger.h>
 #include <Sounds/MusicPlayer/MusicPlayer.h>
 #include <Sounds/SoundPlayer/SoundFXPlayer.h>
 
+#include "Core/Resources/AssetDatabase.h"
 #include "AnimationSystem.h"
 #include "LightingSystem.h"
 #include "PhysicsSystem.h"
@@ -64,6 +65,9 @@ namespace otterus_core::ECS
 		auto physicsSystem = std::make_shared <Systems::PhysicsSystem>();
 		m_MainRegistry->AddToContext<std::shared_ptr<Systems::PhysicsSystem>>(std::move(physicsSystem));
 
+		auto assetDatabase = std::make_shared<otterus_resources::AssetDatabase>();
+		m_MainRegistry->AddToContext<std::shared_ptr<otterus_resources::AssetDatabase>>(std::move(assetDatabase));
+
 		m_Initialized = true;
 	}
 
@@ -71,6 +75,12 @@ namespace otterus_core::ECS
 	{
 		OTTERUS_ASSERT(m_Initialized && "Main Registry must be initialized before use.");
 		return *m_MainRegistry->GetContext<std::shared_ptr<otterus_resources::AssetManager>>();
+	}
+
+	otterus_resources::AssetDatabase& MainRegistry::GetAssetDatabase()
+	{
+		OTTERUS_ASSERT(m_Initialized && "Main Registry must be initialized before use.");
+		return *m_MainRegistry->GetContext<std::shared_ptr<otterus_resources::AssetDatabase>>();
 	}
 
 	otterus_sounds::MusicPlayer& MainRegistry::GetMusicPlayer()

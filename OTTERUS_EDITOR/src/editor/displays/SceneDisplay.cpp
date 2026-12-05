@@ -161,8 +161,8 @@ namespace otterus_editor {
 		auto& mainRegistry = MAIN_REGISTRY();
 		auto& assetManager = mainRegistry.GetAssetManager();
 
-		auto playTexture = assetManager.GetTexture( "play_button" );
-		auto stopTexture = assetManager.GetTexture( "stop_button" );
+		auto playTexture = assetManager.GetEditorTexture( "play_button" );
+		auto stopTexture = assetManager.GetEditorTexture( "stop_button" );
 		OTTERUS_ASSERT(playTexture && stopTexture);
 
 

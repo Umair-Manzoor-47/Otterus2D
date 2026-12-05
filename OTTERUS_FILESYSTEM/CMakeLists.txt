@@ -6,7 +6,9 @@
     # Serializers
     include/OtterusFileSystem/Serializers/JSONSerializer.h
     include/OtterusFileSystem/Serializers/JSONSerializer.inl
+    include/OtterusFileSystem/Serializers/MetaSerializer.h
     src/JSONSerializer.cpp
+    src/MetaSerializer.cpp
 )
 
 target_include_directories(OTTERUS_FILESYSTEM PUBLIC 
@@ -14,6 +16,8 @@ target_include_directories(OTTERUS_FILESYSTEM PUBLIC
 )
 
 target_link_libraries(OTTERUS_FILESYSTEM
+    PUBLIC
+        OTTERUS_UTILITIES
     PRIVATE
         OTTERUS_LOGGER
         tinyfiledialogs

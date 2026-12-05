@@ -71,6 +71,27 @@ namespace otterus_resources {
         return true;
     }
 
+    bool AssetManager::AddEditorTextureFromMemory(const std::string& textureName, const unsigned char* imageData,
+        size_t length, bool pixelArt)
+    {
+        if (m_mapEditorTextures.contains(textureName))
+        {
+            OTTERUS_ERROR("AssetManager: Editor texture [{}] -- Already exists!", textureName);
+            return false;
+        }
+
+        auto texture = std::move(otterus_rendering::TextureLoader::CreateFromMemory(imageData, length, pixelArt, false));
+        if (!texture)
+        {
+            OTTERUS_ERROR("Unable to load editor texture [{}] from memory!", textureName);
+            return false;
+        }
+
+        texture->SetIsEditorTexture(true);
+        m_mapEditorTextures.emplace(textureName, std::move(texture));
+        return true;
+    }
+
     std::shared_ptr<otterus_rendering::Texture> AssetManager::GetDefaultTexture()
     {
         if (!m_defaultTexture)
@@ -104,6 +125,18 @@ namespace otterus_resources {
         if ( texItr == m_mapTextures.end() )
         {
             OTTERUS_ERROR( "Failed to get texture [{0}] -- Does not exist!", textureName );
+            return nullptr;
+        }
+
+        return texItr->second;
+    }
+
+    std::shared_ptr<otterus_rendering::Texture> AssetManager::GetEditorTexture( const std::string& textureName )
+    {
+        auto texItr = m_mapEditorTextures.find( textureName );
+        if ( texItr == m_mapEditorTextures.end() )
+        {
+            OTTERUS_ERROR( "Failed to get editor texture [{0}] -- Does not exist!", textureName );
             return nullptr;
         }
 
@@ -290,7 +323,7 @@ namespace otterus_resources {
         switch ( AssetType )
         {
             case otterus_utils::AssetType::TEXTURE:
-                return otterus_utils::GetKeys( m_mapTextures, []( const auto& pair ) { return !pair.second->IsEditorTexture(); } );
+                return otterus_utils::GetKeys( m_mapTextures );
             case otterus_utils::AssetType::FONT: return otterus_utils::GetKeys( m_mapFonts );
             case otterus_utils::AssetType::SOUNDFX: return otterus_utils::GetKeys( m_mapSoundFX );
             case otterus_utils::AssetType::MUSIC: return otterus_utils::GetKeys( m_mapMusic );
@@ -331,16 +364,16 @@ namespace otterus_resources {
 
     bool AssetManager::DeleteTexture( const std::string& textureName )
     {
+        if ( textureName == "default" || textureName == "default_white" )
+        {
+            OTTERUS_ERROR( "Cannot delete default texture [{}]!", textureName );
+            return false;
+        }
+
         auto itr = m_mapTextures.find( textureName );
         if ( itr == m_mapTextures.end() )
         {
             OTTERUS_ERROR( "Failed to delete texture [{}] -- Does not exist.", textureName );
-            return false;
-        }
-
-        if ( itr->second && itr->second->IsEditorTexture() )
-        {
-            OTTERUS_ERROR( "Cannot delete editor texture [{}]!", textureName );
             return false;
         }
 
@@ -350,6 +383,12 @@ namespace otterus_resources {
 
     bool AssetManager::DeleteFont( const std::string& fontName )
     {
+        if ( fontName == "pixel" )
+        {
+            OTTERUS_ERROR( "Cannot delete default font [{}]!", fontName );
+            return false;
+        }
+
         auto itr = m_mapFonts.find( fontName );
         if ( itr == m_mapFonts.end() )
         {

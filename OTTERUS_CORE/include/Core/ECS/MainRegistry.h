@@ -5,10 +5,12 @@
 
 #define MAIN_REGISTRY() otterus_core::ECS::MainRegistry::GetInstance()
 #define ASSET_MANAGER() MAIN_REGISTRY().GetAssetManager()
+#define ASSET_DATABASE() MAIN_REGISTRY().GetAssetDatabase()
 
 namespace otterus_resources
 {
 	class AssetManager;
+	class AssetDatabase;
 }
 namespace otterus_sounds
 {
@@ -34,6 +36,7 @@ namespace otterus_core::ECS
 		void Initialize();
 
 		otterus_resources::AssetManager& GetAssetManager();
+		otterus_resources::AssetDatabase& GetAssetDatabase();
 		otterus_sounds::MusicPlayer& GetMusicPlayer();
 		otterus_sounds::SoundFxPlayer& GetSoundPlayer();
 

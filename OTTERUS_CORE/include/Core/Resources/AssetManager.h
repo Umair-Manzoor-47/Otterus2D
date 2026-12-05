@@ -19,6 +19,7 @@ namespace otterus_resources {
 	{
 	private:
 		std::map<std::string, std::shared_ptr<otterus_rendering::Texture>> m_mapTextures;
+		std::map<std::string, std::shared_ptr<otterus_rendering::Texture>> m_mapEditorTextures;
 		std::map<std::string, std::shared_ptr<otterus_rendering::Shader>> m_mapShaders;
 		std::map<std::string, std::shared_ptr<otterus_rendering::Font>> m_mapFonts;
 		std::map<std::string, std::shared_ptr<otterus_sounds::Music>> m_mapMusic;
@@ -34,7 +35,10 @@ namespace otterus_resources {
 		bool AddTexture(const std::string & textureName, const std::string & texturePath, bool pixelArt, bool tileset = false);
 		bool AddTextureFromMemory( const std::string& textureName, const unsigned char* imageData, size_t length,
 										 bool pixelArt = true, bool tileset = false );
+		bool AddEditorTextureFromMemory( const std::string& textureName, const unsigned char* imageData, size_t length,
+										 bool pixelArt = true );
 		std::shared_ptr<otterus_rendering::Texture> GetTexture( const std::string& textureName );
+		std::shared_ptr<otterus_rendering::Texture> GetEditorTexture( const std::string& textureName );
 		std::shared_ptr<otterus_rendering::Texture> GetDefaultTexture();
 		bool DeleteTexture( const std::string& textureName );
 

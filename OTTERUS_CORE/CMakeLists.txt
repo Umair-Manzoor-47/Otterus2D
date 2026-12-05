@@ -89,6 +89,8 @@ add_library(OTTERUS_CORE STATIC
     include/Core/Systems/ScriptingSystem.h
 
     # Resources
+    src/Core/Resources/AssetDatabase.cpp
+    include/Core/Resources/AssetDatabase.h
     src/Core/Resources/AssetManager.cpp
     include/Core/Resources/AssetManager.h
     include/Core/Resources/fonts/default_font.h

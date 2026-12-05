@@ -1,7 +1,9 @@
 #include "AssetDisplay.h"
 #include "OtterusUtilities/OtterusUtilities.h"
+#include "OtterusUtilities/StringUtilities.h"
 #include "Core/ECS/MainRegistry.h"
 #include "Core/Scripting/InputManager.h"
+#include "Core/Resources/AssetDatabase.h"
 #include "Core/Resources/AssetManager.h"
 #include "Logger/Logger.h"
 #include <fmt/format.h>
@@ -77,16 +79,18 @@ namespace otterus_editor {
 	if ( assetNames.empty() )
 		return;
 
-	float windowWidth = ImGui::GetWindowWidth();
+	const ImGuiStyle& style = ImGui::GetStyle();
+	const float colWidth = m_AssetSize + style.FramePadding.x * 2.f + 12.f;
+	const float availWidth = ImGui::GetContentRegionAvail().x;
 
-	int numCols = std::max( 1, static_cast<int>( ( windowWidth - m_AssetSize ) / m_AssetSize ) );
-	int numRows = static_cast<int>( assetNames.size() / ( numCols <= 1 ? 1 : numCols ) + 1 );
+	int numCols = std::max( 1, static_cast<int>( availWidth / ( colWidth + style.CellPadding.x * 2.f ) ) );
+	int numRows = static_cast<int>( ( assetNames.size() + numCols - 1 ) / numCols );
 
 	if ( !numRows )
 		return;
 
 	ImGuiTableFlags tableFlags{ 0 };
-	tableFlags |= ImGuiTableFlags_SizingFixedFit;
+	tableFlags |= ImGuiTableFlags_SizingFixedSame;
 
 	int k{ 0 }, id{ 0 };
 
@@ -94,6 +98,9 @@ namespace otterus_editor {
 
 	if ( ImGui::BeginTable( "Assets", numCols, tableFlags ) )
 	{
+		for ( int col = 0; col < numCols; ++col )
+			ImGui::TableSetupColumn( "##Col", ImGuiTableColumnFlags_WidthFixed, colWidth );
+
 		for ( int row = 0; row < numRows; row++ )
 		{
 			ImGui::TableNextRow();
@@ -128,6 +135,7 @@ namespace otterus_editor {
 				{
 					if ( ImGui::Selectable( "rename" ) )
 					{
+						m_RenameBuf = *assetItr;
 						m_Rename = true;
 					}
 					if ( ImGui::Selectable( "delete" ) )
@@ -153,12 +161,17 @@ namespace otterus_editor {
 				}
 
 				if ( !m_Rename || !bSelectedAsset )
-					ImGui::Text( sAssetName );
+				{
+					ImGui::PushTextWrapPos( ImGui::GetCursorPosX() + colWidth );
+					ImGui::TextWrapped( "%s", sAssetName );
+					ImGui::PopTextWrapPos();
+				}
 
 				if ( m_Rename && bSelectedAsset )
 				{
 					char buf[ 256 ]{};
 					std::strncpy( buf, m_RenameBuf.c_str(), sizeof( buf ) - 1 );
+					ImGui::SetNextItemWidth( colWidth );
 					ImGui::SetKeyboardFocusHere();
 					const bool submitted = ImGui::InputText(
 						"##rename", buf, sizeof( buf ), ImGuiInputTextFlags_EnterReturnsTrue );
@@ -167,13 +180,16 @@ namespace otterus_editor {
 
 					if ( submitted )
 					{
-						if ( !DoRenameAsset( *assetItr, sCheckName ) )
+						if ( CheckRename( *assetItr, sCheckName, false ) )
 						{
-							OTTERUS_ERROR( "Failed to change asset name." );
-						}
+							if ( !DoRenameAsset( *assetItr, sCheckName ) )
+							{
+								OTTERUS_ERROR( "Failed to change asset name." );
+							}
 
-						m_RenameBuf.clear();
-						m_Rename = false;
+							m_RenameBuf.clear();
+							m_Rename = false;
+						}
 					}
 					else if ( m_Rename && ImGui::IsKeyPressed( ImGuiKey_Escape ) )
 					{
@@ -191,8 +207,7 @@ namespace otterus_editor {
 
 				if ( m_Rename && bSelectedAsset )
 				{
-					if ( sAssetName != sCheckName )
-						CheckRename( sCheckName );
+					CheckRename( *assetItr, sCheckName, true );
 				}
 
 				++id;
@@ -226,14 +241,14 @@ namespace otterus_editor {
             }
             case otterus_utils::AssetType::SOUNDFX:
             case otterus_utils::AssetType::MUSIC: {
-                auto pTexture = assetManager.GetTexture( "music_icon" );
+                auto pTexture = assetManager.GetEditorTexture( "music_icon" );
                 if ( pTexture )
                     return pTexture->GetID();
 
                 break;
             }
             case otterus_utils::AssetType::SCENE: {
-                auto pTexture = assetManager.GetTexture( "scene_icon" );
+                auto pTexture = assetManager.GetEditorTexture( "scene_icon" );
                 if ( pTexture )
                     return pTexture->GetID();
 
@@ -245,21 +260,27 @@ namespace otterus_editor {
     }
 
     bool AssetDisplay::DoRenameAsset(const std::string &sOldName, const std::string &sNewName) const {
-        if ( sNewName.empty() )
+        if ( sOldName == sNewName )
+            return true;
+
+        if ( !CheckRename( sOldName, sNewName, false ) )
             return false;
 
         if ( m_SelectedType == otterus_utils::AssetType::SCENE )
         {
-            SCENE_MANAGER().RenameScene(sOldName, sNewName);
-        }
-        else
-        {
-            auto& assetManager = MAIN_REGISTRY().GetAssetManager();
-            return assetManager.ChangeAssetName( sOldName, sNewName, m_SelectedType );
+            return SCENE_MANAGER().RenameScene(sOldName, sNewName);
         }
 
-        OTTERUS_ASSERT( false && "How did it get here??" );
-        return false;
+        auto& assetDatabase = ASSET_DATABASE();
+        auto& assetManager = ASSET_MANAGER();
+
+        if ( auto record = assetDatabase.FindByName( m_SelectedType, sOldName ) )
+        {
+            if ( !assetDatabase.Rename( record->meta.uid, sNewName ) )
+                return false;
+        }
+
+        return assetManager.ChangeAssetName( sOldName, sNewName, m_SelectedType );
     }
 
     bool AssetDisplay::DoDeleteAsset(const std::string &sAssetName) {
@@ -280,30 +301,46 @@ namespace otterus_editor {
         return false;
     }
 
-    void AssetDisplay::CheckRename(const std::string &sCheckName) const {
+    bool AssetDisplay::CheckRename(const std::string &sOldName, const std::string &sCheckName, bool bDrawError) const {
+        if ( sOldName == sCheckName )
+            return true;
+
         const auto& errorColor = THEME_TOKENS().errorColor;
+        auto showError = [&]( const std::string& msg ) {
+            if ( bDrawError )
+                ImGui::TextColored( errorColor, "%s", msg.c_str() );
+        };
+
         if ( sCheckName.empty() )
         {
-            ImGui::TextColored( errorColor, "Rename text cannot be blank!" );
-            return;
+            showError( "Rename text cannot be blank!" );
+            return false;
+        }
+
+        if ( !otterus_utils::IsValidFilename( sCheckName ) )
+        {
+            showError( "Name contains invalid filename characters!" );
+            return false;
         }
 
         bool bHasAsset{ false };
-
         if ( m_SelectedType == otterus_utils::AssetType::SCENE )
         {
-           bHasAsset = SCENE_MANAGER().HasScene(sCheckName);
+            bHasAsset = SCENE_MANAGER().HasScene( sCheckName );
         }
         else
         {
-            auto& assetManager = MAIN_REGISTRY().GetAssetManager();
-            if ( assetManager.HasAsset( sCheckName, m_SelectedType ) )
-                bHasAsset = true;
+            bHasAsset = ASSET_MANAGER().HasAsset( sCheckName, m_SelectedType ) ||
+                        ASSET_DATABASE().FindByName( m_SelectedType, sCheckName ).has_value();
         }
 
         if ( bHasAsset )
-            ImGui::TextColored( errorColor, "%s",
-                                fmt::format( "Asset name [{}] already exists!", sCheckName ).c_str() );
+        {
+            showError( fmt::format( "Asset name [{}] already exists!", sCheckName ) );
+            return false;
+        }
+
+        return true;
     }
 
     AssetDisplay::AssetDisplay()

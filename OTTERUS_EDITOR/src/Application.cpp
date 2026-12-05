@@ -41,6 +41,8 @@
 #include <Core/ECS/MainRegistry.h>
 
 #include <Core/CoreUtilities/CoreEngineData.h>
+
+#include "Core/Resources/AssetDatabase.h"
 #include "editor/utilities/DrawComponentUtils.h"
 
 #include "editor/utilities/editor_textures.h"
@@ -207,6 +209,10 @@ namespace otterus_editor {
     	editorFramebuffers->mapFramebuffers.emplace( FramebufferType::TILEMAP,
 													  std::make_shared<otterus_rendering::Framebuffer>( 640, 480, false ) );
 
+    	auto& assetDatabase = ASSET_DATABASE();
+    	assetDatabase.Scan("./assets");
+    	assetDatabase.ImportAll(ASSET_MANAGER());
+
     	if ( !mainRegistry.AddToContext<std::shared_ptr<GridSystem>>( std::make_shared<GridSystem>() ) )
     	{
     		OTTERUS_ERROR( "Failed add the grid system registry context!" );
@@ -362,12 +368,11 @@ namespace otterus_editor {
         auto& assetManager = MAIN_REGISTRY().GetAssetManager();
         for (const auto& tex : textures)
         {
-            if (!assetManager.AddTextureFromMemory(tex.name, tex.data, tex.size))
+            if (!assetManager.AddEditorTextureFromMemory(tex.name, tex.data, tex.size))
             {
-                OTTERUS_ERROR("Failed to load texture [{}] from memory.", tex.name);
+                OTTERUS_ERROR("Failed to load editor texture [{}] from memory.", tex.name);
                 return false;
             }
-            assetManager.GetTexture(tex.name)->SetIsEditorTexture(true);
         }
 
         return true;

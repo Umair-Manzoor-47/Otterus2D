@@ -81,7 +81,7 @@ namespace otterus_editor
 
             glm::vec4 xAxisUVs{ xAxisSprite.uvs.u, xAxisSprite.uvs.v, xAxisSprite.uvs.uv_width, xAxisSprite.uvs.uv_height };
 
-            const auto xAxisTexture = MAIN_REGISTRY().GetAssetManager().GetTexture( xAxisSprite.texture_name );
+            const auto xAxisTexture = MAIN_REGISTRY().GetAssetManager().GetEditorTexture( xAxisSprite.texture_name );
             if ( xAxisTexture )
             {
                 m_BatchRenderer->AddSprite(
