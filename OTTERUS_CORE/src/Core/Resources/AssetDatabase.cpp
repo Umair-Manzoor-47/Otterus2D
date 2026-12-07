@@ -183,6 +183,29 @@ namespace otterus_resources
         return records;
     }
 
+    bool AssetDatabase::UpdateMeta(otterus_utils::AssetUID uid, const otterus_utils::AssetMeta& updatedMeta)
+    {
+        auto it = m_Records.find(uid);
+        if (it == m_Records.end())
+            return false;
+
+        AssetRecord& record = it->second;
+        record.meta.pixelArt = updatedMeta.pixelArt;
+        record.meta.tileset = updatedMeta.tileset;
+        record.meta.tileWidth = updatedMeta.tileWidth;
+        record.meta.tileHeight = updatedMeta.tileHeight;
+        record.meta.fontSize = updatedMeta.fontSize;
+
+        const std::string metaPath = record.path + ".romp";
+        if (!otterus_filesystem::MetaSerializer::Write(metaPath, record.meta))
+        {
+            OTTERUS_ERROR("[AssetDatabase] Failed to write updated metadata file '{}'.", metaPath);
+            return false;
+        }
+
+        return true;
+    }
+
     bool AssetDatabase::Rename(otterus_utils::AssetUID uid, const std::string& newName)
     {
         auto it = m_Records.find(uid);

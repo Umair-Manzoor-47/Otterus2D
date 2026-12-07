@@ -160,7 +160,7 @@ namespace otterus_editor
         m_MouseTile->sprite.uvs.v = startY * m_MouseTile->sprite.uvs.uv_height;
     }
 
-    void TileTool::SetSpriteRect(glm::vec2& spriteRect)
+    void TileTool::SetSpriteRect(const glm::vec2& spriteRect)
     {
         if ( m_MouseTile->sprite.texture_name.empty() )
             return;

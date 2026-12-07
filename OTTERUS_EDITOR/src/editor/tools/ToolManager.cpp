@@ -1,6 +1,8 @@
 #include "ToolManager.h"
 #include "AbstractTool.h"
 #include "CreateTileTool.h"
+#include "Core/ECS/MainRegistry.h"
+#include "Core/Resources/AssetDatabase.h"
 #include "editor/tools/gizmos/Gizmo.h"
 #include "RectFillTool.h"
 #include "ToolAccessories.h"
@@ -105,9 +107,20 @@ namespace otterus_editor {
         if ( tileset.empty() )
             return;
 
+        glm::vec2 tileSize{ 16.f, 16.f };
+        if ( const auto record = ASSET_DATABASE().FindByName( otterus_utils::AssetType::TEXTURE, tileset ) )
+        {
+            if ( record->meta.tileWidth > 0 && record->meta.tileHeight > 0 )
+            {
+                tileSize.x = static_cast<float>( record->meta.tileWidth );
+                tileSize.y = static_cast<float>( record->meta.tileHeight );
+            }
+        }
+
         for ( auto& [ eType, tool ] : m_mapTools )
         {
             tool->LoadSpriteTextureData( tileset );
+            tool->SetSpriteRect( tileSize );
         }
     }
 

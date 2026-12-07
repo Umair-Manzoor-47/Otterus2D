@@ -20,6 +20,8 @@ namespace otterus_utils
         // Import settings (used according to type)
         bool pixelArt = true;   // TEXTURE
         bool tileset = false;   // TEXTURE
+        int tileWidth = 16;     // TEXTURE (tileset)
+        int tileHeight = 16;    // TEXTURE (tileset)
         float fontSize = 32.f;  // FONT
     };
 

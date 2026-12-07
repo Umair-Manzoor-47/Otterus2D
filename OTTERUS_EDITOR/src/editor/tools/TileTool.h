@@ -41,7 +41,7 @@ namespace otterus_editor
         const std::string& GetSpriteTexture() const;
 
         void SetSpriteUVs(int startX, int startY);
-        void SetSpriteRect(glm::vec2& spriteRect);
+        void SetSpriteRect(const glm::vec2& spriteRect);
 
         const bool SpriteValid() const;
 

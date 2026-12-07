@@ -29,6 +29,10 @@ namespace otterus_filesystem
             outMeta.pixelArt = doc["pixelArt"].GetBool();
         if (doc.HasMember("tileset") && doc["tileset"].IsBool())
             outMeta.tileset = doc["tileset"].GetBool();
+        if (doc.HasMember("tileWidth") && doc["tileWidth"].IsInt())
+            outMeta.tileWidth = doc["tileWidth"].GetInt();
+        if (doc.HasMember("tileHeight") && doc["tileHeight"].IsInt())
+            outMeta.tileHeight = doc["tileHeight"].GetInt();
         if (doc.HasMember("fontSize") && doc["fontSize"].IsNumber())
             outMeta.fontSize = static_cast<float>(doc["fontSize"].GetDouble());
 
@@ -50,6 +54,11 @@ namespace otterus_filesystem
         {
             serializer.AddKeyValuePair<bool>("pixelArt", meta.pixelArt);
             serializer.AddKeyValuePair<bool>("tileset", meta.tileset);
+            if (meta.tileset)
+            {
+                serializer.AddKeyValuePair<int>("tileWidth", meta.tileWidth);
+                serializer.AddKeyValuePair<int>("tileHeight", meta.tileHeight);
+            }
         }
         else if (meta.type == otterus_utils::AssetType::FONT)
         {
