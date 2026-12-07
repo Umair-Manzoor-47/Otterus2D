@@ -1,6 +1,7 @@
 #include "Core/Resources/AssetDatabase.h"
 #include "Core/Resources/AssetManager.h"
 #include "OtterusFileSystem/Serializers/MetaSerializer.h"
+#include "OtterusFileSystem/Utilities/PathUtilities.h"
 #include "OtterusUtilities/StringUtilities.h"
 #include <Logger/Logger.h>
 #include <filesystem>
@@ -14,6 +15,7 @@ namespace otterus_resources
 
     void AssetDatabase::Scan(const std::string& rootPath)
     {
+        m_RootPath = otterus_filesystem::NormalizePath(rootPath);
         m_Records.clear();
         m_NameToUID.clear();
 
@@ -32,15 +34,18 @@ namespace otterus_resources
         }
     }
 
-    void AssetDatabase::Register(const std::string& path)
+    std::optional<AssetRecord> AssetDatabase::Register(const std::string& path)
     {
         const std::filesystem::path fsPath(path);
         if (otterus_utils::ToLower(fsPath.extension().generic_string()) == ".romp")
-            return;
+            return std::nullopt;
 
         otterus_utils::AssetType type = otterus_utils::AssetType::NO_TYPE;
         if (!otterus_utils::AssetTypeFromPath(fsPath, type))
-            return;
+            return std::nullopt;
+
+        if (auto existing = FindByPath(path))
+            return existing;
 
         const std::string metaPath = path + ".romp";
         otterus_utils::AssetMeta meta;
@@ -81,8 +86,22 @@ namespace otterus_resources
         }
 
         AssetRecord record{ meta, path };
-        m_Records.emplace(meta.uid, std::move(record));
+        m_Records.emplace(meta.uid, record);
         m_NameToUID.emplace(MakeKey(meta.type, meta.name), meta.uid);
+        return record;
+    }
+
+    bool AssetDatabase::IsUnderRoot(const std::string& path) const
+    {
+        if (m_RootPath.empty())
+            return false;
+
+        const std::string normPath = otterus_filesystem::NormalizePath(path);
+        if (normPath.size() <= m_RootPath.size())
+            return false;
+
+        return normPath.compare(0, m_RootPath.size(), m_RootPath) == 0 &&
+               normPath[m_RootPath.size()] == '/';
     }
 
     int AssetDatabase::ImportAll(AssetManager& manager) const
@@ -137,6 +156,31 @@ namespace otterus_resources
         if (it == m_NameToUID.end())
             return std::nullopt;
         return FindByUID(it->second);
+    }
+
+    std::optional<AssetRecord> AssetDatabase::FindByPath(const std::string& path) const
+    {
+        const std::string normPath = otterus_filesystem::NormalizePath(path);
+        if (normPath.empty())
+            return std::nullopt;
+
+        for (const auto& [uid, record] : m_Records)
+        {
+            if (otterus_filesystem::NormalizePath(record.path) == normPath)
+                return record;
+        }
+        return std::nullopt;
+    }
+
+    std::vector<AssetRecord> AssetDatabase::GetRecordsByType(otterus_utils::AssetType type) const
+    {
+        std::vector<AssetRecord> records;
+        for (const auto& [uid, record] : m_Records)
+        {
+            if (record.meta.type == type)
+                records.push_back(record);
+        }
+        return records;
     }
 
     bool AssetDatabase::Rename(otterus_utils::AssetUID uid, const std::string& newName)
@@ -195,5 +239,16 @@ namespace otterus_resources
         m_NameToUID.emplace(MakeKey(record.meta.type, newName), uid);
 
         return otterus_filesystem::MetaSerializer::Write(newMetaPath.generic_string(), record.meta);
+    }
+
+    bool AssetDatabase::Remove(otterus_utils::AssetUID uid)
+    {
+        auto it = m_Records.find(uid);
+        if (it == m_Records.end())
+            return false;
+
+        m_NameToUID.erase(MakeKey(it->second.meta.type, it->second.meta.name));
+        m_Records.erase(it);
+        return true;
     }
 }

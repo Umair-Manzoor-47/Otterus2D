@@ -76,17 +76,18 @@ void TilemapDisplay::RenderTilemap()
 
 }
 
-void TilemapDisplay::LoadNewScene()
+void TilemapDisplay::OnSceneChanged(const std::shared_ptr<SceneObject>& newScene)
 {
-	auto currentScene = SCENE_MANAGER().GetCurrentScene();
-	if (!currentScene)
+	if (!newScene)
 		return;
 
+	m_pTilemapCam->Reset();
+
 	auto& toolManager = TOOL_MANAGER();
-	if (!toolManager.SetupTools(currentScene->GetRegistryPtr(), m_pTilemapCam.get()))
+	if (!toolManager.SetupTools(newScene->GetRegistryPtr(), m_pTilemapCam.get()))
 	{
 		OTTERUS_ASSERT(false && "Tool setup failed.");
-		__debugbreak();
+		return;
 	}
 
 	if (!SCENE_MANAGER().GetCurrentTileset().empty())
@@ -280,9 +281,7 @@ void TilemapDisplay::Draw()
 			const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(DROP_SCENE_SRC);
 			if (payload)
 			{
-				SCENE_MANAGER().SetCurrentScene( std::string{ (const char*)payload->Data } );
-				LoadNewScene();
-				m_pTilemapCam->Reset();
+				SCENE_MANAGER().OpenSceneByName( std::string{ (const char*)payload->Data } );
 			}
 			ImGui::EndDragDropTarget();
 		}

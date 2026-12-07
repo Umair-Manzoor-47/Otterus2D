@@ -1,5 +1,6 @@
 #pragma once
 #include <glm/glm.hpp>
+#include "OtterusUtilities/HelperUtilities.h"
 
 namespace otterus_rendering
 {
@@ -12,7 +13,7 @@ class Registry;
 }
 
 namespace otterus_editor {
-	struct Canvas;
+	using Canvas = otterus_utils::Canvas;
 
 	class AbstractTool
 	{
@@ -61,6 +62,7 @@ namespace otterus_editor {
 
 		//Sets the current registry to the registry of the current scene and the camera.
 		bool SetupTool( otterus_core::ECS::Registry* registry, otterus_rendering::Camera2D* camera );
+		inline void ClearSetup() { m_Registry = nullptr; m_Camera = nullptr; }
 
 		inline void SetRelativeCoords( const glm::vec2& relativeCoords ) { m_GUIRelativeCoords = relativeCoords; }
 		inline void SetCursorCoords( const glm::vec2& cursorCoords ) { m_GUICursorCoords = cursorCoords; }

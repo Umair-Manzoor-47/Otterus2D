@@ -29,5 +29,6 @@ namespace otterus_editor
         ~TileDetailsDisplay() override;
 
         virtual void Draw() override;
+        virtual void OnSceneChanged(const std::shared_ptr<SceneObject>& newScene) override;
     };
 }

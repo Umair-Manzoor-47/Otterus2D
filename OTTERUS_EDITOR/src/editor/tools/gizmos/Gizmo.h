@@ -15,7 +15,6 @@ namespace otterus_rendering
 namespace otterus_editor
 {
     struct GizmoAxisParams;
-    struct Canvas;
 
     class Gizmo : public AbstractTool
     {

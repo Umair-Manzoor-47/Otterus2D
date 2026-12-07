@@ -135,26 +135,36 @@ namespace otterus_editor {
 	        OTTERUS_ERROR("Failed to load the main lua script.");
 	        return;
 	    }
+		m_ActivePlayScene = currentScene;
 		m_SceneLoaded = true;
 		m_PlayScene = true;
     }
 
 	void SceneDisplay::UnloadScene()
 	{
-		auto currentScene = SCENE_MANAGER().GetCurrentScene();
-		auto& runtimeRegistry = currentScene->GetRuntimeRegistry();
+		if (m_ActivePlayScene)
+		{
+			auto& runtimeRegistry = m_ActivePlayScene->GetRuntimeRegistry();
+			runtimeRegistry.ClearRegistry();
+			runtimeRegistry.RemoveContext<std::shared_ptr<Camera2D>>();
+			runtimeRegistry.RemoveContext<std::shared_ptr<SceneLighting>>();
+			runtimeRegistry.RemoveContext<std::shared_ptr<sol::state>>();
+			runtimeRegistry.RemoveContext<otterus_physics::PhysicsWorld>();
+			runtimeRegistry.RemoveContext<std::shared_ptr<otterus_physics::ContactListener>>();
+		}
+		m_ActivePlayScene.reset();
 		m_SceneLoaded = false;
 		m_PlayScene = false;
-		runtimeRegistry.ClearRegistry();
-		runtimeRegistry.RemoveContext<std::shared_ptr<Camera2D>>();
-		runtimeRegistry.RemoveContext<std::shared_ptr<SceneLighting>>();
-		runtimeRegistry.RemoveContext<std::shared_ptr<sol::state>>();
-		runtimeRegistry.RemoveContext<otterus_physics::PhysicsWorld>();
-		runtimeRegistry.RemoveContext<std::shared_ptr<otterus_physics::ContactListener>>();
 
 		auto& mainRegistry = MAIN_REGISTRY();
 		mainRegistry.GetMusicPlayer().Stop();
 		mainRegistry.GetSoundPlayer().Stop(-1);
+	}
+
+	void SceneDisplay::OnSceneChanged(const std::shared_ptr<SceneObject>& newScene)
+	{
+		if (m_SceneLoaded)
+			UnloadScene();
 	}
 
 	void SceneDisplay::DrawToolbar() {
@@ -300,23 +310,26 @@ namespace otterus_editor {
 
 		auto currentScene = SCENE_MANAGER().GetCurrentScene();
 
-		if (currentScene && m_PlayScene)
+		if (currentScene && m_PlayScene && m_SceneLoaded)
 		{
 			auto& runtimeRegistry = currentScene->GetRuntimeRegistry();
-			auto& camera = runtimeRegistry.GetContext<std::shared_ptr<Camera2D>>();
-			const auto* runtimeLighting = currentScene->GetRuntimeLighting();
-			const bool lightingEnabled = runtimeLighting ? runtimeLighting->enabled : currentScene->GetLighting().enabled;
+			if (runtimeRegistry.HasContext<std::shared_ptr<Camera2D>>())
+			{
+				auto& camera = runtimeRegistry.GetContext<std::shared_ptr<Camera2D>>();
+				const auto* runtimeLighting = currentScene->GetRuntimeLighting();
+				const bool lightingEnabled = runtimeLighting ? runtimeLighting->enabled : currentScene->GetLighting().enabled;
 
-			if ( lightingEnabled )
-				lightingSystem->BeginScenePass( fb->GetWidth(), fb->GetHeight() );
+				if ( lightingEnabled )
+					lightingSystem->BeginScenePass( fb->GetWidth(), fb->GetHeight() );
 
-			renderSystem->Update( runtimeRegistry, *camera );
+				renderSystem->Update( runtimeRegistry, *camera );
 
-			if ( lightingEnabled )
-				lightingSystem->Update( *fb, runtimeRegistry, *camera );
+				if ( lightingEnabled )
+					lightingSystem->Update( *fb, runtimeRegistry, *camera );
 
-			renderShapeSystem->Update(runtimeRegistry, *camera);
-			renderUISystem->Update( runtimeRegistry );
+				renderShapeSystem->Update(runtimeRegistry, *camera);
+				renderUISystem->Update( runtimeRegistry );
+			}
 		}
 
 		fb->Unbind();

@@ -14,6 +14,12 @@ namespace otterus_core::ECS {
 		return m_registry->ctx().get<TContext>();
 	}
 
+	template<typename TContext>
+	inline bool Registry::HasContext() const
+	{
+		return m_registry->ctx().contains<TContext>();
+	}
+
 	template <typename TContext>
 	bool Registry::RemoveContext()
 	{

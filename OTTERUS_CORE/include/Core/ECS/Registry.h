@@ -23,6 +23,9 @@ namespace otterus_core::ECS {
 		TContext& GetContext();
 
 		template <typename TContext>
+		bool HasContext() const;
+
+		template <typename TContext>
 		bool RemoveContext();
 
 		static void CreateLuaRegistryBind(sol::state& lua, Registry& registry);

@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include "Core/Scene/SceneData.h"
 
 namespace otterus_core::ECS
 {
@@ -10,17 +11,11 @@ namespace otterus_core::Loaders
 {
     class SceneLoader
     {
-    private:
-        bool SaveSceneJSON( ECS::Registry& registry, const std::string& sceneFilePath );
-        bool LoadSceneJSON( ECS::Registry& registry, const std::string& sceneFilePath );
-
-        // TODO: Save and load functions for lua serializer
-
     public:
         SceneLoader() = default;
         ~SceneLoader() = default;
 
-        bool SaveScene( ECS::Registry& registry, const std::string& sceneFilePath, bool useJSON = false );
-        bool LoadScene( ECS::Registry& registry, const std::string& sceneFilePath, bool useJSON = false );
+        bool SaveScene( ECS::Registry& registry, const std::string& sceneFilePath, const SceneData& sceneData );
+        bool LoadScene( ECS::Registry& registry, const std::string& sceneFilePath, SceneData& outSceneData );
     };
 }

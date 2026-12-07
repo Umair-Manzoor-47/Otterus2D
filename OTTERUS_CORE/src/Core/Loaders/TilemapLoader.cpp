@@ -2,15 +2,12 @@
 #include "Core/ECS/Components/ComponentSerializer.h"
 #include "Core/ECS/Registry.h"
 #include "Core/ECS/Entity.h"
+#include "OtterusFileSystem/Serializers/JSONDeserializer.h"
 #include "OtterusFileSystem/Serializers/JSONSerializer.h"
 #include "Logger/Logger.h"
-#include <rapidjson/error/en.h>
-#include <filesystem>
 
 using namespace otterus_filesystem;
 using namespace otterus_core::ECS;
-
-namespace fs = std::filesystem;
 
 namespace otterus_core::Loaders
 {
@@ -28,13 +25,6 @@ namespace otterus_core::Loaders
             return false;
         }
 
-        fs::path tilemapPath{ tilemapFile };
-        if ( !fs::exists( tilemapPath ) )
-        {
-            OTTERUS_ERROR( "Failed to save tilemap - Filepath does not exist [{}]", tilemapFile );
-            return false;
-        }
-
         serializer->StartDocument();
         serializer->StartNewArray( "tilemap" );
 
@@ -46,35 +36,7 @@ namespace otterus_core::Loaders
             serializer->StartNewObject( "components" );
             auto tileEnt{ Entity{ registry, tile } };
 
-            const auto& transform = tileEnt.GetComponent<TransformComponent>();
-            SERIALIZE_COMPONENT( *serializer, transform );
-
-            const auto& sprite = tileEnt.GetComponent<SpriteComponent>();
-            SERIALIZE_COMPONENT( *serializer, sprite );
-
-            if ( tileEnt.HasComponent<BoxColliderComponent>() )
-            {
-                const auto& boxCollider = tileEnt.GetComponent<BoxColliderComponent>();
-                SERIALIZE_COMPONENT( *serializer, boxCollider );
-            }
-
-            if ( tileEnt.HasComponent<CircleColliderComponent>() )
-            {
-                const auto& circleCollider = tileEnt.GetComponent<CircleColliderComponent>();
-                SERIALIZE_COMPONENT( *serializer, circleCollider );
-            }
-
-            if ( tileEnt.HasComponent<AnimationComponent>() )
-            {
-                const auto& animation = tileEnt.GetComponent<AnimationComponent>();
-                SERIALIZE_COMPONENT( *serializer, animation );
-            }
-
-            if ( tileEnt.HasComponent<PhysicsComponent>() )
-            {
-                const auto& physics = tileEnt.GetComponent<PhysicsComponent>();
-                SERIALIZE_COMPONENT( *serializer, physics );
-            }
+            ComponentSerializer::SerializeOptionalComponents( *serializer, tileEnt );
 
             serializer->EndObject(); // Components object
             serializer->EndObject(); // tile object
@@ -86,85 +48,38 @@ namespace otterus_core::Loaders
 
     bool TilemapLoader::LoadTilemapJSON(Registry& registry, const std::string& tilemapFile)
     {
-		std::ifstream mapFile;
-		mapFile.open( tilemapFile );
+        JSONDeserializer deserializer;
+        if ( !deserializer.LoadFromFile( tilemapFile ) )
+            return false;
 
-		if ( !mapFile.is_open() )
-		{
-			OTTERUS_ERROR( "Failed to open tilemap file [{}]", tilemapFile );
-			return false;
-		}
+        const auto& doc = deserializer.GetDocument();
+        if ( !doc.HasMember( "tilemap" ) || !doc[ "tilemap" ].IsArray() )
+        {
+            OTTERUS_ERROR( "Failed to load tilemap: File: [{}] - Missing 'tilemap' array.", tilemapFile );
+            return false;
+        }
 
-		std::stringstream ss;
-		ss << mapFile.rdbuf();
-		std::string contents = ss.str();
-		rapidjson::StringStream jsonStr{ contents.c_str() };
+        const rapidjson::Value& tilemap = doc[ "tilemap" ];
+        if ( tilemap.Size() < 1 )
+        {
+            OTTERUS_ERROR( "Failed to load tilemap: File: [{}] - There needs to be at least 1 tile.", tilemapFile );
+            return false;
+        }
 
-		rapidjson::Document doc;
-		doc.ParseStream( jsonStr );
+        for ( const auto& tile : tilemap.GetArray() )
+        {
+            Entity newTile{ registry, "", "" };
+            const auto& components = tile[ "components" ];
 
-		if ( doc.HasParseError() || !doc.IsObject() )
-		{
-			OTTERUS_ERROR( "Failed to load tilemap: File: [{}] is not valid JSON. - {} - {}",
-						 tilemapFile,
-						 rapidjson::GetParseError_En( doc.GetParseError() ),
-						 doc.GetErrorOffset() );
-			return false;
-		}
+            ComponentSerializer::DeserializeOptionalComponents( components, newTile );
 
-		const rapidjson::Value& tilemap = doc[ "tilemap" ];
-		if (!tilemap.IsArray() || tilemap.Size() < 1)
-		{
-			OTTERUS_ERROR( "Failed to load tilemap: File: [{}] - There needs to be at least 1 tile.", tilemapFile );
-			return false;
-		}
+            if ( !newTile.HasComponent<TileComponent>() )
+                newTile.AddComponent<TileComponent>( static_cast<uint32_t>( newTile.GetEntity() ) );
+            else
+                newTile.GetComponent<TileComponent>().id = static_cast<uint32_t>( newTile.GetEntity() );
+        }
 
-		for (const auto& tile : tilemap.GetArray())
-		{
-			Entity newTile{ registry, "", "" };
-			const auto& components = tile[ "components" ];
-
-			// Transform
-			const auto& jsonTransform = components[ "transform" ];
-			auto& transform = newTile.AddComponent<TransformComponent>();
-			DESERIALIZE_COMPONENT( jsonTransform, transform );
-
-			// Sprite
-			const auto& jsonSprite = components[ "sprite" ];
-			auto& sprite = newTile.AddComponent<SpriteComponent>();
-			DESERIALIZE_COMPONENT( jsonSprite, sprite);
-
-			if (components.HasMember("boxCollider"))
-			{
-				const auto& jsonBoxCollider = components[ "boxCollider" ];
-				auto& boxCollider = newTile.AddComponent<BoxColliderComponent>();
-				DESERIALIZE_COMPONENT( jsonBoxCollider, boxCollider );
-			}
-
-			if ( components.HasMember( "circleCollider" ) )
-			{
-				const auto& jsonCircleCollider = components[ "circleCollider" ];
-				auto& circleCollider = newTile.AddComponent<CircleColliderComponent>();
-				DESERIALIZE_COMPONENT( jsonCircleCollider, circleCollider );
-			}
-
-			if ( components.HasMember( "animation" ) )
-			{
-				const auto& jsonAnimation = components[ "animation" ];
-				auto& animation = newTile.AddComponent<AnimationComponent>();
-				DESERIALIZE_COMPONENT( jsonAnimation, animation );
-			}
-
-			if ( components.HasMember( "physics" ) )
-			{
-				const auto& jsonPhysics = components[ "physics" ];
-				auto& physics = newTile.AddComponent<PhysicsComponent>();
-				DESERIALIZE_COMPONENT( jsonPhysics, physics );
-			}
-		}
-
-		mapFile.close();
-		return true;
+        return true;
     }
 
     bool TilemapLoader::SaveTilemap(Registry& registry, const std::string& tilemapFile, bool useJSON)

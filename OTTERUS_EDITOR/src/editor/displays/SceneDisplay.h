@@ -1,5 +1,6 @@
 #pragma once
 #include <Core/ECS/Registry.h>
+#include <memory>
 #include "IDisplay.h"
 
 namespace otterus_editor {
@@ -7,6 +8,7 @@ namespace otterus_editor {
 	{
 	private:
 		bool m_PlayScene, m_SceneLoaded;
+		std::shared_ptr<SceneObject> m_ActivePlayScene;
 
 	private:
 		void LoadScene();
@@ -22,6 +24,7 @@ namespace otterus_editor {
 
 		virtual void Draw() override;
 		virtual void Update() override;
+		virtual void OnSceneChanged(const std::shared_ptr<SceneObject>& newScene) override;
 
 
 	};

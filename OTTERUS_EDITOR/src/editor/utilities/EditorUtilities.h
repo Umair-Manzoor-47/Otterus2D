@@ -1,21 +1,19 @@
 #pragma once
 #include "Core/ECS/Components/AllComponents.h"
 #include "Core/ECS/Entity.h"
+#include "OtterusUtilities/HelperUtilities.h"
 #include "physics/UserData.h"
 
 namespace otterus_editor
 {
+    using Canvas = otterus_utils::Canvas;
+
     constexpr const char* DROP_TEXTURE_SRC = "DropTextureSource";
     constexpr const char* DROP_FONT_SRC = "DropFontSource";
     constexpr const char* DROP_SOUNDFX_SRC = "DropSoundFxSource";
     constexpr const char* DROP_MUSIC_SRC = "DropMusicSource";
     constexpr const char* DROP_SCENE_SRC = "DropSceneSource";
 
-
-    struct Canvas
-    {
-        int width{ 640 }, height{ 480 }, tileWidth{ 16 }, tileHeight{ 16 };
-    };
 
     struct Tile
     {

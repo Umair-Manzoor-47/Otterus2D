@@ -1,5 +1,6 @@
 #pragma once
 #include "IDisplay.h"
+#include <memory>
 #include <string>
 
 #include "glm/vec2.hpp"
@@ -18,7 +19,6 @@ namespace otterus_editor
 
     private:
         void RenderTilemap();
-        void LoadNewScene();
         void PanZoomCamera(const glm::vec2& mousePos);
 
     protected:
@@ -30,5 +30,6 @@ namespace otterus_editor
 
         virtual void Draw() override;
         virtual void Update() override;
+        virtual void OnSceneChanged(const std::shared_ptr<SceneObject>& newScene) override;
     };
 }

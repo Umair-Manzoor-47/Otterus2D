@@ -92,6 +92,14 @@ namespace otterus_editor {
         return true;
     }
 
+    void ToolManager::ClearToolsSetup()
+    {
+        for ( auto& [ eType, tool ] : m_mapTools )
+            tool->ClearSetup();
+        for ( auto& [ eType, gizmo ] : m_mapGizmos )
+            gizmo->ClearSetup();
+    }
+
     void ToolManager::SetToolsCurrentTileset( const std::string& tileset )
     {
         if ( tileset.empty() )

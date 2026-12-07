@@ -244,65 +244,71 @@ namespace otterus_editor{
         IDisplay::Update();
     }
 
+    void SceneHierarchyDisplay::OnSceneChanged(const std::shared_ptr<SceneObject>& newScene) {
+        m_SelectedEntity.reset();
+        m_AddComponent = false;
+    }
+
     void SceneHierarchyDisplay::Draw() {
 
         auto currentScene = SCENE_MANAGER().GetCurrentScene();
-        if (!ImGui::Begin("Scene Hierarchy") || !currentScene) {
-            ImGui::End();
-            return;
-        }
+        if (ImGui::Begin("Scene Hierarchy") && currentScene) {
+            if (ImGui::BeginPopupContextWindow()) {
 
+                if (ImGui::Selectable("Add New Game Object"))
+                    create_entity(*currentScene);
 
-        if (ImGui::BeginPopupContextWindow()) {
-
-            if (ImGui::Selectable("Add New Game Object"))
-                create_entity(*currentScene);
-
-            ImGui::EndPopup();
-        }
-
-
-        ImGui::Separator();
-        ImGui::Spacing();
-        ImGui::AlignTextToFramePadding();
-        ImGui::TextUnformatted(ICON_FA_SEARCH);
-        ImGui::SameLine();
-
-        const float clearBtnReserve = m_TextFilter.IsActive()
-            ? (ImGui::CalcTextSize(ICON_FA_TIMES).x + ImGui::GetStyle().FramePadding.x * 2.0f + ImGui::GetStyle().ItemSpacing.x)
-            : 0.0f;
-        ImGui::SetNextItemWidth(std::max(60.0f, ImGui::GetContentRegionAvail().x - clearBtnReserve));
-        if (ImGui::InputTextWithHint("##search_filter", "Filter...", m_TextFilter.InputBuf, IM_COUNTOF(m_TextFilter.InputBuf)))
-        {
-            m_TextFilter.Build();
-        }
-        if (m_TextFilter.IsActive())
-        {
-            ImGui::SameLine();
-            if (ImGui::Button(ICON_FA_TIMES "##clear_hierarchy_filter"))
-            {
-                m_TextFilter.Clear();
+                ImGui::EndPopup();
             }
-            ui::ItemTooltip("Clear filter");
+
+
+            ImGui::Separator();
+            ImGui::Spacing();
+            ImGui::AlignTextToFramePadding();
+            ImGui::TextUnformatted(ICON_FA_SEARCH);
+            ImGui::SameLine();
+
+            const float clearBtnReserve = m_TextFilter.IsActive()
+                ? (ImGui::CalcTextSize(ICON_FA_TIMES).x + ImGui::GetStyle().FramePadding.x * 2.0f + ImGui::GetStyle().ItemSpacing.x)
+                : 0.0f;
+            ImGui::SetNextItemWidth(std::max(60.0f, ImGui::GetContentRegionAvail().x - clearBtnReserve));
+            if (ImGui::InputTextWithHint("##search_filter", "Filter...", m_TextFilter.InputBuf, IM_COUNTOF(m_TextFilter.InputBuf)))
+            {
+                m_TextFilter.Build();
+            }
+            if (m_TextFilter.IsActive())
+            {
+                ImGui::SameLine();
+                if (ImGui::Button(ICON_FA_TIMES "##clear_hierarchy_filter"))
+                {
+                    m_TextFilter.Clear();
+                }
+                ui::ItemTooltip("Clear filter");
+            }
+            ImGui::Spacing();
+            ImGui::Separator();
+
+            auto& registery = currentScene->GetRegistry();
+            if (m_SelectedEntity && !registery.GetRegistry().valid(m_SelectedEntity->GetEntity()))
+            {
+                m_SelectedEntity.reset();
+                m_AddComponent = false;
+                TOOL_MANAGER().SetSelectedEntity(entt::null);
+            }
+            auto sceneEntities = registery.GetRegistry().view<entt::entity>(entt::exclude<ScriptComponent, TileComponent>);
+
+            for (auto entity : sceneEntities) {
+
+                Entity ent{registery, entity };
+                const auto& name = ent.GetName();
+                const char* displayName = name.empty() ? "GameObject" : name.c_str();
+                if (!m_TextFilter.PassFilter(displayName))
+                    continue;
+
+                if (OpenTreeNode(ent))
+                    ImGui::TreePop();
+            }
         }
-        ImGui::Spacing();
-        ImGui::Separator();
-
-        auto& registery = currentScene->GetRegistry();
-        auto sceneEntities = registery.GetRegistry().view<entt::entity>(entt::exclude<ScriptComponent, TileComponent>);
-
-        for (auto entity : sceneEntities) {
-
-            Entity ent{registery, entity };
-            const auto& name = ent.GetName();
-            const char* displayName = name.empty() ? "GameObject" : name.c_str();
-            if (!m_TextFilter.PassFilter(displayName))
-                continue;
-
-            if (OpenTreeNode(ent))
-                ImGui::TreePop();
-        }
-
         ImGui::End();
 
         DrawGameObjectDetails();

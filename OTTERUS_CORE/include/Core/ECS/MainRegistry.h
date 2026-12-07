@@ -53,5 +53,11 @@ namespace otterus_core::ECS
 			OTTERUS_ASSERT(m_Initialized && "Main Registry must be initialized before use.");
 			return m_MainRegistry->GetContext<TContext>();
 		}
+
+		template <typename TContext>
+		bool HasContext() const
+		{
+			return m_Initialized && m_MainRegistry->HasContext<TContext>();
+		}
 	};
 }

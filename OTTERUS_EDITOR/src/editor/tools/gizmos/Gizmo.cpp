@@ -68,9 +68,15 @@ namespace otterus_editor
     {
         m_SelectedEntity = entity;
 
-        if ( m_SelectedEntity != entt::null && m_Registry )
+        if ( m_SelectedEntity == entt::null )
         {
-            Entity ent{ *m_Registry, entity };
+            Hide();
+            return;
+        }
+
+        if ( m_Registry && m_Registry->GetRegistry().valid( m_SelectedEntity ) )
+        {
+            Entity ent{ *m_Registry, m_SelectedEntity };
             SetGizmoPosition( ent );
         }
     }

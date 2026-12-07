@@ -79,6 +79,14 @@ namespace otterus_editor
     TileDetailsDisplay::~TileDetailsDisplay()
     {}
 
+    void TileDetailsDisplay::OnSceneChanged(const std::shared_ptr<SceneObject>& newScene)
+    {
+        m_SelectedLayer = -1;
+        m_Rename = false;
+        m_FocusRenameInput = false;
+        m_RenameLayerBuf.clear();
+    }
+
     void TileDetailsDisplay::Draw()
     {
         if ( !ImGui::Begin( "Tile Details" ) )

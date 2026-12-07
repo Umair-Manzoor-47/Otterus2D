@@ -1,14 +1,10 @@
 ﻿#include "MenuDisplay.h"
 #include "Logger/Logger.h"
 #include "Core/CoreUtilities/CoreEngineData.h"
-#include "Core/Loaders/TilemapLoader.h"
 #include "editor/scene/SceneManager.h"
 #include "editor/scene/SceneObject.h"
 #include <algorithm>
 #include <imgui.h>
-#include <SDL.h>
-
-#include "Core/Loaders/SceneLoader.h"
 #include "OtterusFileSystem/Dialogs/FileDialog.h"
 #include "editor/utilities/ImGuiUtils.h"
 #include "editor/utilities/Fonts/IconsFontAwesome5.h"
@@ -38,54 +34,56 @@ namespace otterus_editor
             {
                 if (ImGui::MenuItem(ICON_FA_FILE_ALT "  New", "Ctrl + N"))
                 {
-                    OTTERUS_LOG( "NEW PRESSED" );
+                    SCENE_MANAGER().NewScene();
                 }
 
                 if ( ImGui::MenuItem( ICON_FA_FOLDER_OPEN "  Open", "Ctrl + O" ) )
                 {
                     otterus_filesystem::FileDialog fd{};
-                    auto file = fd.OpenFileDialog( "Open tilemap test", SDL_GetBasePath(), { "*.json" } );
+                    auto file = fd.OpenFileDialog( "Open Scene", "./assets/", { "*.otscene" } );
 
-                    if (!file.empty())
+                    if (!file.empty() && !SCENE_MANAGER().OpenScene(file))
                     {
-                        SCENE_MANAGER().AddScene("_ContainerScene");
-                        SCENE_MANAGER().SetCurrentScene("_ContainerScene");
-                        auto currentScene = SCENE_MANAGER().GetCurrentScene();
-                        if ( currentScene )
-                        {
-                            otterus_core::Loaders::SceneLoader sl{};
-                            if ( !sl.LoadScene( currentScene->GetRegistry(), file, true ) )
-                            {
-                                OTTERUS_ERROR( "Failed to load Scene." );
-                            }
-                        }
-                        else
-                        {
-                            OTTERUS_ERROR( "Failed to load Scene. No active scene." );
-                        }
+                        OTTERUS_ERROR( "Failed to load Scene [{}].", file );
                     }
                 }
 
                 if ( ImGui::MenuItem( ICON_FA_SAVE "  Save", "Ctrl + S" ) )
                 {
-                    otterus_filesystem::FileDialog fd{};
-                    auto file = fd.SaveFileDialog( "Save Tilemap test", SDL_GetBasePath(), { "*.json" } );
-                    if (!file.empty())
+                    auto currentScene = SCENE_MANAGER().GetCurrentScene();
+                    if (currentScene)
                     {
-                        auto currentScene = SCENE_MANAGER().GetCurrentScene();
-                        if (currentScene)
+                        if (currentScene->HasFilePath())
                         {
-                            otterus_core::Loaders::SceneLoader sl{};
-                            if (!sl.SaveScene(currentScene->GetRegistry(), file, true))
-                            {
+                            if (!SCENE_MANAGER().SaveCurrentScene())
                                 OTTERUS_ERROR( "Failed to save Scene." );
-                            }
-                            // TODO : Move tilemap loading to a separate menu section
                         }
                         else
                         {
-                            OTTERUS_ERROR( "Failed to save scene. No active scene." );
+                            otterus_filesystem::FileDialog fd{};
+                            auto file = fd.SaveFileDialog( "Save Scene", "./assets/", { "*.otscene" } );
+                            if (!file.empty() && !SCENE_MANAGER().SaveSceneAs(file))
+                                OTTERUS_ERROR( "Failed to save Scene." );
                         }
+                    }
+                    else
+                    {
+                        OTTERUS_ERROR( "Failed to save scene. No active scene." );
+                    }
+                }
+
+                if ( ImGui::MenuItem( ICON_FA_SAVE "  Save As...", "Ctrl + Shift + S" ) )
+                {
+                    if (SCENE_MANAGER().GetCurrentScene())
+                    {
+                        otterus_filesystem::FileDialog fd{};
+                        auto file = fd.SaveFileDialog( "Save Scene As", "./assets/", { "*.otscene" } );
+                        if (!file.empty() && !SCENE_MANAGER().SaveSceneAs(file))
+                            OTTERUS_ERROR( "Failed to save Scene." );
+                    }
+                    else
+                    {
+                        OTTERUS_ERROR( "Failed to save scene. No active scene." );
                     }
                 }
 
@@ -142,6 +140,28 @@ namespace otterus_editor
                         } );
 
                         ImGui::TreePop();
+                    }
+
+                    ImGui::Separator();
+
+                    if ( ImGui::MenuItem( ICON_FA_FOLDER_OPEN "  Import Tilemap" ) )
+                    {
+                        otterus_filesystem::FileDialog fd{};
+                        auto file = fd.OpenFileDialog( "Import Tilemap", "./assets/", { "*.json" } );
+                        if ( !file.empty() && !SCENE_MANAGER().ImportTilemap( file ) )
+                        {
+                            OTTERUS_ERROR( "Failed to import Tilemap [{}].", file );
+                        }
+                    }
+
+                    if ( ImGui::MenuItem( ICON_FA_SAVE "  Export Tilemap" ) )
+                    {
+                        otterus_filesystem::FileDialog fd{};
+                        auto file = fd.SaveFileDialog( "Export Tilemap", "./assets/", { "*.json" } );
+                        if ( !file.empty() && !SCENE_MANAGER().ExportTilemap( file ) )
+                        {
+                            OTTERUS_ERROR( "Failed to export Tilemap [{}].", file );
+                        }
                     }
                 }
                 else

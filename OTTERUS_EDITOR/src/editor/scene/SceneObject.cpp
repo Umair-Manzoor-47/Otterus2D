@@ -15,9 +15,10 @@ namespace otterus_editor
     SceneObject::SceneObject(const std::string& sceneName)
         : m_Registry{}
         , m_RuntimeRegistry{}
-        , m_SceneName{sceneName}
-        , m_Canvas{}
-        , m_Lighting{}
+        , m_SceneName{ sceneName }
+        , m_FilePath{}
+        , m_SceneUID{ otterus_utils::INVALID_UID }
+        , m_SceneData{}
     {}
 
     SceneObject::~SceneObject()
@@ -36,11 +37,9 @@ namespace otterus_editor
                 if (!storage.contains(entityToCopy))
                     continue;
                 otterus_core::Utils::InvokeMetaFunction(id_type, "copy_component"_hs,
-                    Entity{m_Registry, entityToCopy}, Entity{m_RuntimeRegistry, newEntity});
-
+                    Entity{ m_Registry, entityToCopy }, Entity{ m_RuntimeRegistry, newEntity });
             }
         }
-
     }
 
     void SceneObject::ClearRuntime()
@@ -50,7 +49,7 @@ namespace otterus_editor
 
     otterus_rendering::SceneLighting* SceneObject::GetRuntimeLighting()
     {
-        if ( m_RuntimeRegistry.GetRegistry().ctx().contains<std::shared_ptr<otterus_rendering::SceneLighting>>() )
+        if (m_RuntimeRegistry.GetRegistry().ctx().contains<std::shared_ptr<otterus_rendering::SceneLighting>>())
         {
             return m_RuntimeRegistry.GetContext<std::shared_ptr<otterus_rendering::SceneLighting>>().get();
         }
@@ -59,23 +58,28 @@ namespace otterus_editor
 
     void SceneObject::AddNewLayer()
     {
-        // TODO: Generate unique per-scene layer names instead of using a shared static counter.
-        static int number{ 0 };
-        m_LayerParams.emplace_back(otterus_utils::SpriteLayerParams{ .layerName = fmt::format("NewLayer_{}", number++) });
-
+        int suffix = static_cast<int>(m_SceneData.layerParams.size());
+        std::string candidate = fmt::format("Layer_{}", suffix);
+        while (std::ranges::any_of(m_SceneData.layerParams, [&](const auto& layer) {
+            return layer.layerName == candidate;
+        }))
+        {
+            candidate = fmt::format("Layer_{}", ++suffix);
+        }
+        m_SceneData.layerParams.emplace_back(otterus_utils::SpriteLayerParams{ .layerName = std::move(candidate) });
     }
 
     bool SceneObject::RenameLayer(int index, const std::string& newName)
     {
-        if (index < 0 || index >= static_cast<int>(m_LayerParams.size()))
+        if (index < 0 || index >= static_cast<int>(m_SceneData.layerParams.size()))
             return false;
 
         const std::string trimmed = otterus_utils::Trim(newName);
         if (trimmed.empty())
             return false;
 
-        const bool duplicate = std::ranges::any_of(m_LayerParams, [&](const auto& layer) {
-            return &layer != &m_LayerParams[index] && layer.layerName == trimmed;
+        const bool duplicate = std::ranges::any_of(m_SceneData.layerParams, [&](const auto& layer) {
+            return &layer != &m_SceneData.layerParams[index] && layer.layerName == trimmed;
         });
         if (duplicate)
         {
@@ -83,7 +87,7 @@ namespace otterus_editor
             return false;
         }
 
-        m_LayerParams[index].layerName = trimmed;
+        m_SceneData.layerParams[index].layerName = trimmed;
         return true;
     }
 }

@@ -9,6 +9,8 @@
 
 namespace otterus_utils
 {
+    inline constexpr std::string_view SCENE_EXTENSION = ".otscene";
+
     struct AssetMeta
     {
         AssetUID uid = INVALID_UID;
@@ -56,6 +58,8 @@ namespace otterus_utils
             { outType = AssetType::MUSIC; return true; }
         if (ext == ".wav")
             { outType = AssetType::SOUNDFX; return true; }
+        if (ext == SCENE_EXTENSION)
+            { outType = AssetType::SCENE; return true; }
 
         return false;
     }

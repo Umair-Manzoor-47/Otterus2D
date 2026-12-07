@@ -1,5 +1,6 @@
 #pragma once
 #include "IDisplay.h"
+#include <memory>
 #include <imgui.h>
 
 namespace otterus_core::ECS {
@@ -24,8 +25,9 @@ namespace otterus_editor{
         SceneHierarchyDisplay();
         ~SceneHierarchyDisplay();
 
-        virtual void Update() override;;
+        virtual void Update() override;
         virtual void Draw() override;
+        virtual void OnSceneChanged(const std::shared_ptr<SceneObject>& newScene) override;
     };
 
 }

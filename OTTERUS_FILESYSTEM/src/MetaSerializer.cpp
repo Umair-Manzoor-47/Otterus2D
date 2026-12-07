@@ -1,25 +1,16 @@
 #include "OtterusFileSystem/Serializers/MetaSerializer.h"
+#include "OtterusFileSystem/Serializers/JSONDeserializer.h"
 #include "OtterusFileSystem/Serializers/JSONSerializer.h"
-#include <fstream>
-#include <sstream>
-#include <rapidjson/document.h>
 
 namespace otterus_filesystem
 {
     bool MetaSerializer::Read(const std::string& metaPath, otterus_utils::AssetMeta& outMeta)
     {
-        std::ifstream file(metaPath);
-        if (!file.is_open())
+        JSONDeserializer deserializer;
+        if (!deserializer.LoadFromFile(metaPath, false))
             return false;
 
-        std::stringstream buffer;
-        buffer << file.rdbuf();
-        const std::string text = buffer.str();
-
-        rapidjson::Document doc;
-        doc.Parse(text.c_str());
-        if (doc.HasParseError() || !doc.IsObject())
-            return false;
+        const auto& doc = deserializer.GetDocument();
 
         if (!doc.HasMember("guid") || !doc["guid"].IsString())
             return false;

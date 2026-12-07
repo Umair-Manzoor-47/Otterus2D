@@ -1,5 +1,6 @@
 ﻿#include "OtterusFileSystem/Serializers/JSONSerializer.h"
 #include "Logger.h"
+#include <filesystem>
 
 constexpr int MAX_DECIMAL_PLACES = 3;
 
@@ -12,6 +13,13 @@ namespace otterus_filesystem
     , m_NumObjectsStarted{ 0 }
     , m_NumArraysStarted{ 0 }
     {
+        const std::filesystem::path filePath{ filename };
+        if ( !filePath.parent_path().empty() )
+        {
+            std::error_code ec;
+            std::filesystem::create_directories( filePath.parent_path(), ec );
+        }
+
         m_Filestream.open( filename, std::ios::out | std::ios::trunc );
         OTTERUS_ASSERT( m_Filestream.is_open() && "Failed to open file!" );
 
@@ -124,6 +132,13 @@ namespace otterus_filesystem
 
         if ( m_Filestream.is_open() )
             m_Filestream.close();
+
+        const std::filesystem::path filePath{ filename };
+        if ( !filePath.parent_path().empty() )
+        {
+            std::error_code ec;
+            std::filesystem::create_directories( filePath.parent_path(), ec );
+        }
 
         m_Filestream.open( filename, std::ios::out | std::ios::trunc );
         OTTERUS_ASSERT( m_Filestream.is_open() && "Failed to open file!" );

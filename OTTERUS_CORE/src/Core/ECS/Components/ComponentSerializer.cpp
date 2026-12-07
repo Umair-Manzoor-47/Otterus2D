@@ -1,5 +1,5 @@
 ﻿#include "Core/ECS/Components/ComponentSerializer.h"
-
+#include "Core/ECS/Entity.h"
 #include "CoreUtilities.h"
 #include "OtterusFileSystem/Serializers/JSONSerializer.h"
 
@@ -146,6 +146,7 @@ namespace otterus_core::ECS
 			.AddKeyValuePair( "boxShape", attributes.boxShape )
 			.AddKeyValuePair( "fixedRotation", attributes.fixedRotation )
 			.AddKeyValuePair( "isSensor", attributes.isSensor )
+			.AddKeyValuePair( "isBullet", attributes.isBullet )
 			.AddKeyValuePair( "filterCategory", static_cast<unsigned>( attributes.filterCategory ) )
 			.AddKeyValuePair( "filterMask", static_cast<unsigned>( attributes.filterMask ) )
 			.AddKeyValuePair( "groupIndex", static_cast<int>( attributes.groupIndex ) )
@@ -196,10 +197,18 @@ namespace otterus_core::ECS
 			.EndObject();
 	}
 
+	void ComponentSerializer::SerializeComponent( otterus_filesystem::JSONSerializer& serializer,
+												  const TileComponent& tile )
+	{
+		serializer.StartNewObject( "tile" )
+			.AddKeyValuePair( "id", tile.id )
+			.EndObject();
+	}
+
 	void ComponentSerializer::DeserializeComponent(const rapidjson::Value &jsonValue, Identification &identification) {
 
-		identification.entity_id = jsonValue[ "entity_id" ].GetInt();;
-		identification.name = jsonValue[ "name" ].GetString() ;
+		identification.entity_id = jsonValue[ "entity_id" ].GetInt();
+		identification.name = jsonValue[ "name" ].GetString();
 		identification.group = jsonValue[ "group" ].GetString();
 	}
 
@@ -269,7 +278,7 @@ namespace otterus_core::ECS
 		text.textStr = jsonValue[ "textStr" ].GetString();
 		text.fontName = jsonValue[ "fontName" ].GetString();
 		text.padding = jsonValue[ "padding" ].GetInt();
-		text.wrap = jsonValue[ "wrap" ].GetInt();
+		text.wrap = jsonValue[ "wrap" ].GetFloat();
 		text.isHidden = jsonValue[ "isHidden" ].GetBool();
 
 		text.color = otterus_rendering::Color{ .r = static_cast<GLubyte>( jsonValue[ "color" ][ "r" ].GetInt() ),
@@ -318,6 +327,8 @@ namespace otterus_core::ECS
 			attributes.fixedRotation = attrs[ "fixedRotation" ].GetBool();
 		if ( attrs.HasMember( "isSensor" ) && attrs[ "isSensor" ].IsBool() )
 			attributes.isSensor = attrs[ "isSensor" ].GetBool();
+		if ( attrs.HasMember( "isBullet" ) && attrs[ "isBullet" ].IsBool() )
+			attributes.isBullet = attrs[ "isBullet" ].GetBool();
 
 		if ( attrs.HasMember( "filterCategory" ) && attrs[ "filterCategory" ].IsUint() )
 			attributes.filterCategory = static_cast<uint16_t>( attrs[ "filterCategory" ].GetUint() );
@@ -372,5 +383,58 @@ namespace otterus_core::ECS
 		light.innerAngle = jsonValue[ "innerAngle" ].GetFloat();
 		light.outerAngle = jsonValue[ "outerAngle" ].GetFloat();
 		light.castShadows = jsonValue[ "castShadows" ].GetBool();
+	}
+
+	void ComponentSerializer::DeserializeComponent( const rapidjson::Value& jsonValue, TileComponent& tile )
+	{
+		tile.id = jsonValue[ "id" ].GetUint();
+	}
+
+	template <typename TComponent>
+	void ComponentSerializer::SerializeIfPresent( otterus_filesystem::JSONSerializer& serializer, Entity& entity )
+	{
+		if ( entity.HasComponent<TComponent>() )
+		{
+			const auto& comp = entity.GetComponent<TComponent>();
+			Serialize( serializer, comp );
+		}
+	}
+
+	template <typename TComponent>
+	void ComponentSerializer::DeserializeIfPresent( const rapidjson::Value& components, const char* key, Entity& entity )
+	{
+		if ( components.HasMember( key ) )
+		{
+			auto& comp = entity.AddComponent<TComponent>();
+			Deserialize( components[ key ], comp );
+		}
+	}
+
+	void ComponentSerializer::SerializeOptionalComponents( otterus_filesystem::JSONSerializer& serializer, Entity& entity )
+	{
+		SerializeIfPresent<TransformComponent>( serializer, entity );
+		SerializeIfPresent<SpriteComponent>( serializer, entity );
+		SerializeIfPresent<BoxColliderComponent>( serializer, entity );
+		SerializeIfPresent<CircleColliderComponent>( serializer, entity );
+		SerializeIfPresent<AnimationComponent>( serializer, entity );
+		SerializeIfPresent<PhysicsComponent>( serializer, entity );
+		SerializeIfPresent<RigidBodyComponent>( serializer, entity );
+		SerializeIfPresent<TextComponent>( serializer, entity );
+		SerializeIfPresent<LightComponent>( serializer, entity );
+		SerializeIfPresent<TileComponent>( serializer, entity );
+	}
+
+	void ComponentSerializer::DeserializeOptionalComponents( const rapidjson::Value& components, Entity& entity )
+	{
+		DeserializeIfPresent<TransformComponent>( components, "transform", entity );
+		DeserializeIfPresent<SpriteComponent>( components, "sprite", entity );
+		DeserializeIfPresent<BoxColliderComponent>( components, "boxCollider", entity );
+		DeserializeIfPresent<CircleColliderComponent>( components, "circleCollider", entity );
+		DeserializeIfPresent<AnimationComponent>( components, "animation", entity );
+		DeserializeIfPresent<PhysicsComponent>( components, "physics", entity );
+		DeserializeIfPresent<RigidBodyComponent>( components, "rigidBody", entity );
+		DeserializeIfPresent<TextComponent>( components, "text", entity );
+		DeserializeIfPresent<LightComponent>( components, "light", entity );
+		DeserializeIfPresent<TileComponent>( components, "tile", entity );
 	}
 }

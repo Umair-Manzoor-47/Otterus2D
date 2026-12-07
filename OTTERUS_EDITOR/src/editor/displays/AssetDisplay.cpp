@@ -15,6 +15,7 @@
 
 #include "imgui_internal.h"
 #include "editor/scene/SceneManager.h"
+#include "editor/scene/SceneObject.h"
 #include "editor/utilities/EditorUtilities.h"
 #include "editor/utilities/EditorTheme.h"
 
@@ -71,7 +72,8 @@ namespace otterus_editor {
 
 	if ( m_SelectedType == otterus_utils::AssetType::SCENE )
 	{
-		assetNames = SCENE_MANAGER().GetSceneNames();
+		for ( const auto& record : ASSET_DATABASE().GetRecordsByType( otterus_utils::AssetType::SCENE ) )
+			assetNames.push_back( record.meta.name );
 	}
 	else
 		assetNames = assetManager.GetAssetKeyNames( m_SelectedType );
@@ -268,7 +270,22 @@ namespace otterus_editor {
 
         if ( m_SelectedType == otterus_utils::AssetType::SCENE )
         {
-            return SCENE_MANAGER().RenameScene(sOldName, sNewName);
+            auto& assetDatabase = ASSET_DATABASE();
+            if ( auto record = assetDatabase.FindByName( otterus_utils::AssetType::SCENE, sOldName ) )
+            {
+                const otterus_utils::AssetUID uid = record->meta.uid;
+                if ( !assetDatabase.Rename( uid, sNewName ) )
+                    return false;
+
+                if ( auto loadedScene = SCENE_MANAGER().GetSceneByUID( uid ) )
+                {
+                    if ( auto updatedRecord = assetDatabase.FindByUID( uid ) )
+                        loadedScene->SetFilePath( updatedRecord->path );
+                    SCENE_MANAGER().RenameScene( loadedScene->GetName(), sNewName );
+                }
+                return true;
+            }
+            return SCENE_MANAGER().RenameScene( sOldName, sNewName );
         }
 
         auto& assetDatabase = ASSET_DATABASE();
@@ -289,8 +306,16 @@ namespace otterus_editor {
 
         if ( m_SelectedType == otterus_utils::AssetType::SCENE )
         {
-            SCENE_MANAGER().DeleteScene(sAssetName);
-            return false;
+            bool removed = false;
+            if ( auto record = ASSET_DATABASE().FindByName( otterus_utils::AssetType::SCENE, sAssetName ) )
+            {
+                if ( auto loadedScene = SCENE_MANAGER().GetSceneByUID( record->meta.uid ) )
+                    SCENE_MANAGER().DeleteScene( loadedScene->GetName() );
+                removed = ASSET_DATABASE().Remove( record->meta.uid );
+            }
+            if ( SCENE_MANAGER().HasScene( sAssetName ) )
+                removed |= SCENE_MANAGER().DeleteScene( sAssetName );
+            return removed;
         }
         else
         {
@@ -326,7 +351,8 @@ namespace otterus_editor {
         bool bHasAsset{ false };
         if ( m_SelectedType == otterus_utils::AssetType::SCENE )
         {
-            bHasAsset = SCENE_MANAGER().HasScene( sCheckName );
+            bHasAsset = SCENE_MANAGER().HasScene( sCheckName ) ||
+                        ASSET_DATABASE().FindByName( otterus_utils::AssetType::SCENE, sCheckName ).has_value();
         }
         else
         {

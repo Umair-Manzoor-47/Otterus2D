@@ -3,6 +3,7 @@
 #include <memory>
 #include <string>
 #include <entt/entt.hpp>
+#include "OtterusUtilities/HelperUtilities.h"
 
 namespace otterus_core::ECS
 {
@@ -17,7 +18,7 @@ namespace otterus_rendering
 namespace otterus_editor
 {
     class AbstractTool;
-    struct Canvas;
+    using Canvas = otterus_utils::Canvas;
     class TileTool;
     class Gizmo;
     enum class ToolType;
@@ -41,6 +42,7 @@ namespace otterus_editor
         void SetToolActive( ToolType toolType );
         void SetActiveGizmo( GizmoType gizmoType );
         bool SetupTools( otterus_core::ECS::Registry* registry, otterus_rendering::Camera2D* camera );
+        void ClearToolsSetup();
         void SetToolsCurrentTileset( const std::string& tileset );
         void SetTileToolStartCoords( int x, int y );
 

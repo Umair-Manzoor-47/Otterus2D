@@ -3,23 +3,18 @@
 #include "Core/ECS/Components/ComponentSerializer.h"
 #include "Core/ECS/Registry.h"
 #include "Core/ECS/Entity.h"
+#include "OtterusFileSystem/Serializers/JSONDeserializer.h"
 #include "OtterusFileSystem/Serializers/JSONSerializer.h"
 #include "Logger/Logger.h"
-#include <rapidjson/error/en.h>
-#include <filesystem>
 
 using namespace otterus_filesystem;
 using namespace otterus_core::ECS;
 
-namespace fs = std::filesystem;
-
-
-namespace otterus_core::Loaders {
-
-    bool SceneLoader::SaveSceneJSON(Registry &registry, const std::string &sceneFilePath) {
-
+namespace otterus_core::Loaders
+{
+    bool SceneLoader::SaveScene( Registry& registry, const std::string& sceneFilePath, const SceneData& sceneData )
+    {
         std::unique_ptr<JSONSerializer> serializer{ nullptr };
-
         try
         {
             serializer = std::make_unique<JSONSerializer>( sceneFilePath );
@@ -30,172 +25,123 @@ namespace otterus_core::Loaders {
             return false;
         }
 
-        fs::path scenePath{ sceneFilePath };
-        if ( !fs::exists( scenePath ) )
+        serializer->StartDocument();
+
+        serializer->StartNewObject( "sceneData" )
+            .StartNewObject( "canvas" )
+            .AddKeyValuePair( "width", sceneData.canvas.width )
+            .AddKeyValuePair( "height", sceneData.canvas.height )
+            .AddKeyValuePair( "tileWidth", sceneData.canvas.tileWidth )
+            .AddKeyValuePair( "tileHeight", sceneData.canvas.tileHeight )
+            .EndObject()
+            .StartNewObject( "lighting" )
+            .AddKeyValuePair( "enabled", sceneData.lighting.enabled )
+            .StartNewObject( "ambientColor" )
+            .AddKeyValuePair( "r", static_cast<int>( sceneData.lighting.ambientColor.r ) )
+            .AddKeyValuePair( "g", static_cast<int>( sceneData.lighting.ambientColor.g ) )
+            .AddKeyValuePair( "b", static_cast<int>( sceneData.lighting.ambientColor.b ) )
+            .AddKeyValuePair( "a", static_cast<int>( sceneData.lighting.ambientColor.a ) )
+            .EndObject()
+            .EndObject()
+            .StartNewArray( "layers" );
+
+        for ( const auto& layer : sceneData.layerParams )
         {
-            OTTERUS_ERROR( "Failed to save scene - Filepath does not exist [{}]", sceneFilePath );
-            return false;
+            serializer->StartNewObject()
+                .AddKeyValuePair( "layerName", layer.layerName )
+                .AddKeyValuePair( "visible", layer.visible )
+                .EndObject();
         }
 
-        serializer->StartDocument();
-        serializer->StartNewArray( "scene" );
+        serializer->EndArray();  // layers
+        serializer->EndObject(); // sceneData
 
-        auto entities = registry.GetRegistry().view<entt::entity>(
-                                                entt::exclude<ScriptComponent, TileComponent>);
+        serializer->StartNewArray( "entities" );
 
+        auto entities = registry.GetRegistry().view<entt::entity>( entt::exclude<ScriptComponent> );
         for ( auto entity : entities )
         {
             serializer->StartNewObject();
             serializer->StartNewObject( "components" );
-            auto ent{ Entity{ registry, entity } };
+            Entity ent{ registry, entity };
 
-            const auto& identity = ent.GetComponent<Identification>();
+            const Identification identity = ent.HasComponent<Identification>()
+                ? ent.GetComponent<Identification>()
+                : Identification{ .name = "", .group = "", .entity_id = static_cast<int32_t>( entity ) };
             SERIALIZE_COMPONENT( *serializer, identity );
 
-            if ( ent.HasComponent<TransformComponent>() ) {
-                const auto& transform = ent.GetComponent<TransformComponent>();
-                SERIALIZE_COMPONENT( *serializer, transform );
-            }
+            ComponentSerializer::SerializeOptionalComponents( *serializer, ent );
 
-            if ( ent.HasComponent<SpriteComponent>() ) {
-                const auto& sprite = ent.GetComponent<SpriteComponent>();
-                SERIALIZE_COMPONENT( *serializer, sprite );
-            }
-
-            if ( ent.HasComponent<BoxColliderComponent>() )
-            {
-                const auto& boxCollider = ent.GetComponent<BoxColliderComponent>();
-                SERIALIZE_COMPONENT( *serializer, boxCollider );
-            }
-
-            if ( ent.HasComponent<CircleColliderComponent>() )
-            {
-                const auto& circleCollider = ent.GetComponent<CircleColliderComponent>();
-                SERIALIZE_COMPONENT( *serializer, circleCollider );
-            }
-
-            if ( ent.HasComponent<AnimationComponent>() )
-            {
-                const auto& animation = ent.GetComponent<AnimationComponent>();
-                SERIALIZE_COMPONENT( *serializer, animation );
-            }
-
-            if ( ent.HasComponent<PhysicsComponent>() )
-            {
-                const auto& physics = ent.GetComponent<PhysicsComponent>();
-                SERIALIZE_COMPONENT( *serializer, physics );
-            }
-
-            serializer->EndObject(); // Components object
-            serializer->EndObject(); // tile object
+            serializer->EndObject(); // components
+            serializer->EndObject(); // entity
         }
 
-        serializer->EndArray(); // scene array
+        serializer->EndArray(); // entities
         return serializer->EndDocument();
     }
 
-    bool SceneLoader::LoadSceneJSON(Registry &registry, const std::string &sceneFilePath) {
+    bool SceneLoader::LoadScene( Registry& registry, const std::string& sceneFilePath, SceneData& outSceneData )
+    {
+        JSONDeserializer deserializer;
+        if ( !deserializer.LoadFromFile( sceneFilePath ) )
+            return false;
 
-    	std::ifstream sceneFile;
-		sceneFile.open( sceneFilePath );
+        const auto& doc = deserializer.GetDocument();
+        if ( !doc.HasMember( "sceneData" ) || !doc[ "sceneData" ].IsObject() ||
+             !doc.HasMember( "entities" ) || !doc[ "entities" ].IsArray() )
+        {
+            OTTERUS_ERROR( "Failed to load Scene File: [{}] is missing required 'sceneData' or 'entities' block.", sceneFilePath );
+            return false;
+        }
 
-		if ( !sceneFile.is_open() )
-		{
-			OTTERUS_ERROR( "Failed to open scene file [{}]", sceneFilePath );
-			return false;
-		}
+        const auto& dataObj = doc[ "sceneData" ];
+        if ( !dataObj.HasMember( "canvas" ) || !dataObj[ "canvas" ].IsObject() ||
+             !dataObj.HasMember( "lighting" ) || !dataObj[ "lighting" ].IsObject() ||
+             !dataObj.HasMember( "layers" ) || !dataObj[ "layers" ].IsArray() )
+        {
+            OTTERUS_ERROR( "Failed to load Scene File: [{}] has invalid 'sceneData' schema.", sceneFilePath );
+            return false;
+        }
 
-		std::stringstream ss;
-		ss << sceneFile.rdbuf();
-		std::string contents = ss.str();
-		rapidjson::StringStream jsonStr{ contents.c_str() };
+        outSceneData = SceneData{};
 
-		rapidjson::Document doc;
-		doc.ParseStream( jsonStr );
+        const auto& canvas = dataObj[ "canvas" ];
+        outSceneData.canvas.width = canvas[ "width" ].GetInt();
+        outSceneData.canvas.height = canvas[ "height" ].GetInt();
+        outSceneData.canvas.tileWidth = canvas[ "tileWidth" ].GetInt();
+        outSceneData.canvas.tileHeight = canvas[ "tileHeight" ].GetInt();
 
-		if ( doc.HasParseError() || !doc.IsObject() )
-		{
-			OTTERUS_ERROR( "Failed to load Scene File: [{}] is not valid JSON. - {} - {}",
-						 sceneFilePath,
-						 rapidjson::GetParseError_En( doc.GetParseError() ),
-						 doc.GetErrorOffset() );
-			return false;
-		}
+        const auto& lighting = dataObj[ "lighting" ];
+        outSceneData.lighting.enabled = lighting[ "enabled" ].GetBool();
+        const auto& color = lighting[ "ambientColor" ];
+        outSceneData.lighting.ambientColor.r = static_cast<GLubyte>( color[ "r" ].GetInt() );
+        outSceneData.lighting.ambientColor.g = static_cast<GLubyte>( color[ "g" ].GetInt() );
+        outSceneData.lighting.ambientColor.b = static_cast<GLubyte>( color[ "b" ].GetInt() );
+        outSceneData.lighting.ambientColor.a = static_cast<GLubyte>( color[ "a" ].GetInt() );
 
-		const rapidjson::Value& scene = doc[ "scene" ];
-		if (!scene.IsArray() || scene.Size() < 1)
-		{
-			OTTERUS_LOG( "Scene File at path [{}] is empty.", sceneFilePath );
-			return true;
-		}
+        for ( const auto& layerVal : dataObj[ "layers" ].GetArray() )
+        {
+            otterus_utils::SpriteLayerParams layer{};
+            layer.layerName = layerVal[ "layerName" ].GetString();
+            layer.visible = layerVal[ "visible" ].GetBool();
+            outSceneData.layerParams.emplace_back( std::move( layer ) );
+        }
 
-		for (const auto& entity : scene.GetArray())
-		{
-			Entity newEntity{ registry, "", "" };
-			const auto& components = entity[ "components" ];
+        const rapidjson::Value& entities = doc[ "entities" ];
+        for ( const auto& entityVal : entities.GetArray() )
+        {
+            const auto& components = entityVal[ "components" ];
 
-			// Identification
-			const auto& jsonIdentity = components[ "identification" ];
-			auto& identity = newEntity.AddComponent<Identification>();
-			DESERIALIZE_COMPONENT( jsonIdentity, identity );
+            Identification id{};
+            DESERIALIZE_COMPONENT( components[ "identification" ], id );
+            Entity newEntity{ registry, id.name, id.group };
 
-			// Transform
-			if (components.HasMember("transform")) {
-				const auto& jsonTransform = components[ "transform" ];
-				auto& transform = newEntity.AddComponent<TransformComponent>();
-				DESERIALIZE_COMPONENT( jsonTransform, transform );
-			}
+            ComponentSerializer::DeserializeOptionalComponents( components, newEntity );
 
-			// Sprite
-			if (components.HasMember("sprite")) {
-				const auto& jsonSprite = components[ "sprite" ];
-				auto& sprite = newEntity.AddComponent<SpriteComponent>();
-				DESERIALIZE_COMPONENT( jsonSprite, sprite);
-			}
+            if ( newEntity.HasComponent<TileComponent>() )
+                newEntity.GetComponent<TileComponent>().id = static_cast<uint32_t>( newEntity.GetEntity() );
+        }
 
-			if (components.HasMember("boxCollider"))
-			{
-				const auto& jsonBoxCollider = components[ "boxCollider" ];
-				auto& boxCollider = newEntity.AddComponent<BoxColliderComponent>();
-				DESERIALIZE_COMPONENT( jsonBoxCollider, boxCollider );
-			}
-
-			if ( components.HasMember( "circleCollider" ) )
-			{
-				const auto& jsonCircleCollider = components[ "circleCollider" ];
-				auto& circleCollider = newEntity.AddComponent<CircleColliderComponent>();
-				DESERIALIZE_COMPONENT( jsonCircleCollider, circleCollider );
-			}
-
-			if ( components.HasMember( "animation" ) )
-			{
-				const auto& jsonAnimation = components[ "animation" ];
-				auto& animation = newEntity.AddComponent<AnimationComponent>();
-				DESERIALIZE_COMPONENT( jsonAnimation, animation );
-			}
-
-			if ( components.HasMember( "physics" ) )
-			{
-				const auto& jsonPhysics = components[ "physics" ];
-				auto& physics = newEntity.AddComponent<PhysicsComponent>();
-				DESERIALIZE_COMPONENT( jsonPhysics, physics );
-			}
-		}
-
-		sceneFile.close();
-		return true;
-
-    }
-
-    bool SceneLoader::SaveScene(Registry &registry, const std::string &sceneFilePath, bool useJSON) {
-        if (useJSON)
-            return SaveSceneJSON(registry, sceneFilePath);
-        return false;
-    }
-
-    bool SceneLoader::LoadScene(Registry &registry, const std::string &sceneFilePath, bool useJSON) {
-        if (useJSON)
-            return LoadSceneJSON(registry, sceneFilePath);
-        return false;
+        return true;
     }
 }
