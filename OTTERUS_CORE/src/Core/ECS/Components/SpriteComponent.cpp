@@ -1,4 +1,5 @@
 #include "SpriteComponent.h"
+#include "Core/CoreUtilities/CoreUtilities.h"
 #include <entt.hpp>
 #include "../../Resources/AssetManager.h"
 #include <logger/Logger.h>
@@ -10,11 +11,7 @@ using namespace otterus_resources;
 namespace otterus_core::ECS {
 	void SpriteComponent::generate_uvs(int textureWidth, int textureHeight)
 	{
-		uvs.uv_width = width / textureWidth;
-		uvs.uv_height = height / textureHeight;
-
-		uvs.u = start_x * uvs.uv_width;
-		uvs.v = start_y * uvs.uv_height;
+		otterus_core::GenerateUVs(*this, textureWidth, textureHeight);
 	}
 	std::string SpriteComponent::to_string() const
 	{

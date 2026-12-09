@@ -14,6 +14,7 @@
 #include "editor/scene/SceneManager.h"
 #include "editor/scene/SceneObject.h"
 #include "Rendering/Core/BatchRenderer.h"
+#include <cmath>
 
 using namespace otterus_rendering;
 using namespace otterus_core::ECS;
@@ -33,8 +34,17 @@ namespace otterus_editor
 		const int dx = static_cast<int>( m_TileFillRect->width );
 		const int dy = static_cast<int>( m_TileFillRect->height );
 
-		auto spriteWidth = static_cast<int>( sprite.width * transform.scale.x * ( dx > 0 ? 1.f : -1.f ) );
-		auto spriteHeight = static_cast<int>( sprite.height * transform.scale.y * ( dy > 0 ? 1.f : -1.f ) );
+		const float stepX = sprite.width * transform.scale.x;
+		const float stepY = sprite.height * transform.scale.y;
+		auto spriteWidth = static_cast<int>( stepX * ( dx > 0 ? 1.f : -1.f ) );
+		auto spriteHeight = static_cast<int>( stepY * ( dy > 0 ? 1.f : -1.f ) );
+		if ( spriteWidth == 0 || spriteHeight == 0 )
+			return;
+
+		const float rectMinX = ( dx > 0 ) ? m_StartPressPos.x : ( m_StartPressPos.x + stepX + static_cast<float>( dx ) );
+		const float rectMinY = ( dy > 0 ) ? m_StartPressPos.y : ( m_StartPressPos.y + stepY + static_cast<float>( dy ) );
+		const int selCols = GetSelectionCols();
+		const int selRows = GetSelectionRows();
 
 		OTTERUS_ASSERT( m_Registry && "The registry must be valid to create an entity." );
 		std::vector<Tile> createdTiles{};
@@ -45,15 +55,19 @@ namespace otterus_editor
 			{
 				glm::vec2 newTilePosition{ m_StartPressPos.x + x, m_StartPressPos.y + y };
 
-				// Check if there is already a tile
-				if ( auto id = CheckForTile( newTilePosition ); id != entt::null )
+				// Check if there is already a tile overlapping this footprint
+				if ( HasTileInRect( newTilePosition, glm::vec2{ stepX, stepY } ) )
 					continue;
 
-				Tile newTile{ *m_MouseTile };
-				newTile.transform.position = newTilePosition;
+				const int colIdx = static_cast<int>( std::lround( ( newTilePosition.x - rectMinX ) / stepX ) );
+				const int rowIdx = static_cast<int>( std::lround( ( newTilePosition.y - rectMinY ) / stepY ) );
+				const int patCol = ( ( colIdx % selCols ) + selCols ) % selCols;
+				const int patRow = ( ( rowIdx % selRows ) + selRows ) % selRows;
+
+				Tile newTile = BuildTileAtSelectionOffset( patCol, patRow, newTilePosition );
 				CreateTileEntity( *m_Registry, newTile );
 
-				createdTiles.push_back( newTile );
+				createdTiles.push_back( std::move( newTile ) );
 			}
 		}
 
@@ -147,19 +161,36 @@ namespace otterus_editor
 		if ( !texture )
 			return;
 
-		auto spriteWidth = static_cast<int>( sprite.width * transform.scale.x * ( dx > 0 ? 1.f : -1.f ) );
-		auto spriteHeight = static_cast<int>( sprite.height * transform.scale.y * ( dy > 0 ? 1.f : -1.f ) );
+		const float stepX = sprite.width * transform.scale.x;
+		const float stepY = sprite.height * transform.scale.y;
+		auto spriteWidth = static_cast<int>( stepX * ( dx > 0 ? 1.f : -1.f ) );
+		auto spriteHeight = static_cast<int>( stepY * ( dy > 0 ? 1.f : -1.f ) );
+		if ( spriteWidth == 0 || spriteHeight == 0 )
+			return;
+
+		const float rectMinX = ( dx > 0 ) ? m_StartPressPos.x : ( m_StartPressPos.x + stepX + static_cast<float>( dx ) );
+		const float rectMinY = ( dy > 0 ) ? m_StartPressPos.y : ( m_StartPressPos.y + stepY + static_cast<float>( dy ) );
+		const int selCols = GetSelectionCols();
+		const int selRows = GetSelectionRows();
 
 		for ( int y = 0; ( dy > 0 ? y < dy : y > dy ); y += spriteHeight )
 		{
 			for ( int x = 0; ( dx > 0 ? x < dx : x > dx ); x += spriteWidth )
 			{
-				glm::vec4 tilePosition{ m_StartPressPos.x + x,
-										m_StartPressPos.y + y,
-										sprite.width * transform.scale.x,
-										sprite.height * transform.scale.y };
+				const glm::vec2 tileWorldPos{ m_StartPressPos.x + x, m_StartPressPos.y + y };
+				const int colIdx = static_cast<int>( std::lround( ( tileWorldPos.x - rectMinX ) / stepX ) );
+				const int rowIdx = static_cast<int>( std::lround( ( tileWorldPos.y - rectMinY ) / stepY ) );
+				const int patCol = ( ( colIdx % selCols ) + selCols ) % selCols;
+				const int patRow = ( ( rowIdx % selRows ) + selRows ) % selRows;
 
-				glm::vec4 uvs{ sprite.uvs.u, sprite.uvs.v, sprite.uvs.uv_width, sprite.uvs.uv_height };
+				const Tile previewTile = BuildTileAtSelectionOffset( patCol, patRow, tileWorldPos );
+				const glm::vec4 tilePosition{ tileWorldPos.x, tileWorldPos.y, stepX, stepY };
+				const glm::vec4 uvs{
+					previewTile.sprite.uvs.u,
+					previewTile.sprite.uvs.v,
+					previewTile.sprite.uvs.uv_width,
+					previewTile.sprite.uvs.uv_height
+				};
 
 				m_BatchRenderer->AddSprite(
 					tilePosition, uvs, texture->GetID(), PREVIEW_LAYER, glm::mat4{ 1.f }, sprite.color );

@@ -64,7 +64,7 @@ namespace otterus_editor
         {
             if ( auto texture = MAIN_REGISTRY().GetAssetManager().GetTexture( sprite.texture_name ) )
             {
-                otterus_core::GenerateUVs( sprite, texture->GetWidth(), texture->GetHeight() );
+                otterus_core::GenerateUVsExt( sprite, texture->GetWidth(), texture->GetHeight(), sprite.uvs.u, sprite.uvs.v );
             }
         }
     }
@@ -185,19 +185,14 @@ namespace otterus_editor
 
                 if ( m_Rename && bIsSelected )
                 {
-                    char buf[ 256 ]{};
-                    std::strncpy( buf, m_RenameLayerBuf.c_str(), sizeof( buf ) - 1 );
-
                     if ( m_FocusRenameInput )
                         ImGui::SetKeyboardFocusHere();
 
                     ImGui::SetNextItemWidth( itemWidth );
-                    const bool submitted = ImGui::InputText(
+                    const bool submitted = ui::InputTextString(
                         "##rename_layer",
-                        buf,
-                        sizeof( buf ),
+                        m_RenameLayerBuf,
                         ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_AutoSelectAll );
-                    m_RenameLayerBuf = buf;
 
                     const bool justFocused = m_FocusRenameInput;
                     m_FocusRenameInput = false;
@@ -208,7 +203,7 @@ namespace otterus_editor
                     }
                     else if ( submitted || ( !justFocused && ImGui::IsItemDeactivated() ) )
                     {
-                        scene->RenameLayer( n, buf );
+                        scene->RenameLayer( n, m_RenameLayerBuf );
                         m_Rename = false;
                     }
                 }

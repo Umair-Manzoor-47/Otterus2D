@@ -18,6 +18,7 @@
 #include "editor/scene/SceneObject.h"
 #include "editor/utilities/EditorUtilities.h"
 #include "editor/utilities/EditorTheme.h"
+#include "editor/utilities/ImGuiUtils.h"
 
 constexpr float DEFAULT_ASSET_SIZE = 64.f;
 constexpr float MIN_ASSET_SIZE = 32.f;
@@ -171,13 +172,10 @@ namespace otterus_editor {
 
 				if ( m_Rename && bSelectedAsset )
 				{
-					char buf[ 256 ]{};
-					std::strncpy( buf, m_RenameBuf.c_str(), sizeof( buf ) - 1 );
 					ImGui::SetNextItemWidth( colWidth );
 					ImGui::SetKeyboardFocusHere();
-					const bool submitted = ImGui::InputText(
-						"##rename", buf, sizeof( buf ), ImGuiInputTextFlags_EnterReturnsTrue );
-					m_RenameBuf = buf;
+					const bool submitted = ui::InputTextString(
+						"##rename", m_RenameBuf, ImGuiInputTextFlags_EnterReturnsTrue );
 					sCheckName = m_RenameBuf;
 
 					if ( submitted )

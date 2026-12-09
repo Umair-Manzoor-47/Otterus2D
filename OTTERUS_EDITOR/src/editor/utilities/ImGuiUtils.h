@@ -2,6 +2,7 @@
 
 #include <imgui.h>
 #include <cstdint>
+#include <string>
 
 namespace otterus_editor::ui
 {
@@ -31,4 +32,6 @@ namespace otterus_editor::ui
                            const ImVec2& size = ImVec2{ 0.0f, 0.0f }, const char* tooltip = nullptr );
     bool ActiveImageButton( const char* strId, ImTextureID userTextureId, const ImVec2& imageSize,
                             bool active, const ImVec4& activeColor );
+
+    bool InputTextString( const char* id, std::string& value, ImGuiInputTextFlags flags = ImGuiInputTextFlags_None );
 }

@@ -3,6 +3,7 @@
 #include "editor/scene/SceneManager.h"
 #include "editor/scene/SceneObject.h"
 #include "editor/utilities/EditorUtilities.h"
+#include "Core/CoreUtilities/CoreUtilities.h"
 #include "Core/ECS/MainRegistry.h"
 #include "Core/Resources/AssetManager.h"
 #include "Rendering/Core/BatchRenderer.h"
@@ -40,6 +41,38 @@ namespace otterus_editor
         return entt::null;
     }
 
+    bool TileTool::HasTileInRect(const glm::vec2& position, const glm::vec2& size) const
+    {
+        if ( !m_Registry )
+            return false;
+
+        const float minX = std::min( position.x, position.x + size.x );
+        const float maxX = std::max( position.x, position.x + size.x );
+        const float minY = std::min( position.y, position.y + size.y );
+        const float maxY = std::max( position.y, position.y + size.y );
+
+        auto tileView = m_Registry->GetRegistry().view<TileComponent, TransformComponent, SpriteComponent>();
+        for ( auto entity : tileView )
+        {
+            const auto& transform = tileView.get<TransformComponent>( entity );
+            const auto& sprite = tileView.get<SpriteComponent>( entity );
+            if ( sprite.layer != m_MouseTile->sprite.layer )
+                continue;
+
+            const float tileW = sprite.width * transform.scale.x;
+            const float tileH = sprite.height * transform.scale.y;
+            const float tMinX = std::min( transform.position.x, transform.position.x + tileW );
+            const float tMaxX = std::max( transform.position.x, transform.position.x + tileW );
+            const float tMinY = std::min( transform.position.y, transform.position.y + tileH );
+            const float tMaxY = std::max( transform.position.y, transform.position.y + tileH );
+
+            if ( minX < tMaxX && maxX > tMinX && minY < tMaxY && maxY > tMinY )
+                return true;
+        }
+
+        return false;
+    }
+
     Entity TileTool::CreateEntity()
     {
         OTTERUS_ASSERT( m_Registry && "The registry must be valid to create an entity." );
@@ -50,6 +83,17 @@ namespace otterus_editor
     {
         OTTERUS_ASSERT( m_Registry && "The registry must be valid to create an entity." );
         return Entity{ *m_Registry, static_cast<entt::entity>( id ) };
+    }
+
+    Tile TileTool::BuildTileAtSelectionOffset(int colOffset, int rowOffset, const glm::vec2& worldPos) const
+    {
+        Tile tile{ *m_MouseTile };
+        tile.transform.position = worldPos;
+        tile.sprite.start_x = m_MouseTile->sprite.start_x + colOffset;
+        tile.sprite.start_y = m_MouseTile->sprite.start_y + rowOffset;
+        tile.sprite.uvs.u = m_MouseTile->sprite.uvs.u + static_cast<float>( colOffset ) * m_MouseTile->sprite.uvs.uv_width;
+        tile.sprite.uvs.v = m_MouseTile->sprite.uvs.v + static_cast<float>( rowOffset ) * m_MouseTile->sprite.uvs.uv_height;
+        return tile;
     }
 
     // NOTE: Uses Batch Renderer which is
@@ -63,10 +107,13 @@ namespace otterus_editor
 
         glm::vec4 position{ transform.position.x,
                             transform.position.y,
-                            sprite.width * transform.scale.x,
-                            sprite.height * transform.scale.y };
+                            sprite.width * transform.scale.x * static_cast<float>( m_SelectionCols ),
+                            sprite.height * transform.scale.y * static_cast<float>( m_SelectionRows ) };
 
-        glm::vec4 uvs{ sprite.uvs.u, sprite.uvs.v, sprite.uvs.uv_width, sprite.uvs.uv_height };
+        glm::vec4 uvs{ sprite.uvs.u,
+                       sprite.uvs.v,
+                       sprite.uvs.uv_width * static_cast<float>( m_SelectionCols ),
+                       sprite.uvs.uv_height * static_cast<float>( m_SelectionRows ) };
 
         const auto texture = MAIN_REGISTRY().GetAssetManager().GetTexture( sprite.texture_name );
         if ( texture )
@@ -128,10 +175,14 @@ namespace otterus_editor
     void TileTool::ClearMouseTextureData()
     {
         m_MouseTile->sprite = SpriteComponent{};
+        m_SelectionCols = 1;
+        m_SelectionRows = 1;
     }
 
     void TileTool::LoadSpriteTextureData(const std::string& textureName)
     {
+        m_SelectionCols = 1;
+        m_SelectionRows = 1;
         m_MouseTile->sprite = SpriteComponent{
             .width = m_MouseRect.x,
             .height = m_MouseRect.y,
@@ -152,12 +203,22 @@ namespace otterus_editor
         return m_MouseTile->sprite.texture_name;
     }
 
-    void TileTool::SetSpriteUVs(int startX, int startY)
+    void TileTool::SetSpriteSelection(int startX, int startY, int selectionCols, int selectionRows)
     {
-        m_MouseTile->sprite.start_x = startX;
-        m_MouseTile->sprite.start_y = startY;
-        m_MouseTile->sprite.uvs.u = startX * m_MouseTile->sprite.uvs.uv_width;
-        m_MouseTile->sprite.uvs.v = startY * m_MouseTile->sprite.uvs.uv_height;
+        if ( m_MouseTile->sprite.texture_name.empty() )
+            return;
+
+        const auto texture = MAIN_REGISTRY().GetAssetManager().GetTexture( m_MouseTile->sprite.texture_name );
+        if ( !texture )
+            return;
+
+        m_SelectionCols = std::max( 1, selectionCols );
+        m_SelectionRows = std::max( 1, selectionRows );
+
+        auto& sprite = m_MouseTile->sprite;
+        sprite.start_x = startX;
+        sprite.start_y = startY;
+        otterus_core::GenerateUVs( sprite, texture->GetWidth(), texture->GetHeight() );
     }
 
     void TileTool::SetSpriteRect(const glm::vec2& spriteRect)
@@ -166,6 +227,8 @@ namespace otterus_editor
             return;
 
         m_MouseRect = spriteRect;
+        m_SelectionCols = 1;
+        m_SelectionRows = 1;
         auto& sprite = m_MouseTile->sprite;
         sprite.width = m_MouseRect.x;
         sprite.height = m_MouseRect.y;

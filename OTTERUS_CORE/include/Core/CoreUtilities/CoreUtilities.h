@@ -9,4 +9,7 @@ namespace otterus_core
     glm::mat4 RSTModel( const ECS::TransformComponent& transform, float width, float height );
 
     void GenerateUVs( ECS::SpriteComponent& sprite, int textureWidth, int textureHeight );
+
+    void GenerateUVsExt( ECS::SpriteComponent& sprite, int textureWidth, int textureHeight, float u, float v );
+
 }

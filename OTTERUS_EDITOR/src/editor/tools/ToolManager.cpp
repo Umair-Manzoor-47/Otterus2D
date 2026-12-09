@@ -6,6 +6,7 @@
 #include "editor/tools/gizmos/Gizmo.h"
 #include "RectFillTool.h"
 #include "ToolAccessories.h"
+#include "editor/utilities/EditorUtilities.h"
 #include "gizmos/RotateGizmo.h"
 #include "gizmos/ScaleGizmo.h"
 #include "gizmos/TranslateGizmo.h"
@@ -124,11 +125,24 @@ namespace otterus_editor {
         }
     }
 
-    void ToolManager::SetTileToolStartCoords( int x, int y )
+    void ToolManager::SetTileToolSelection( const std::string& tileset, int startX, int startY,
+                                            const glm::vec2& tileSize, int selectionCols, int selectionRows )
     {
         for ( auto& [ eType, tool ] : m_mapTools )
         {
-            tool->SetSpriteUVs( x, y );
+            if ( !tool )
+                continue;
+
+            if ( tool->GetSpriteTexture() != tileset ||
+                 tool->GetTileData().sprite.width != tileSize.x ||
+                 tool->GetTileData().sprite.height != tileSize.y )
+            {
+                if ( tool->GetSpriteTexture() != tileset )
+                    tool->LoadSpriteTextureData( tileset );
+                tool->SetSpriteRect( tileSize );
+            }
+
+            tool->SetSpriteSelection( startX, startY, selectionCols, selectionRows );
         }
     }
 

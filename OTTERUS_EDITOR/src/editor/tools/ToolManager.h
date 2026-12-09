@@ -3,6 +3,7 @@
 #include <memory>
 #include <string>
 #include <entt/entt.hpp>
+#include <glm/glm.hpp>
 #include "OtterusUtilities/HelperUtilities.h"
 
 namespace otterus_core::ECS
@@ -44,7 +45,8 @@ namespace otterus_editor
         bool SetupTools( otterus_core::ECS::Registry* registry, otterus_rendering::Camera2D* camera );
         void ClearToolsSetup();
         void SetToolsCurrentTileset( const std::string& tileset );
-        void SetTileToolStartCoords( int x, int y );
+        void SetTileToolSelection( const std::string& tileset, int startX, int startY,
+                                   const glm::vec2& tileSize, int selectionCols, int selectionRows );
 
         TileTool* GetActiveTool();
         Gizmo* GetActiveGizmo();

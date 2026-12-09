@@ -18,21 +18,53 @@ namespace otterus_editor{
     void CreateTileTool::CreateNewTile()
     {
         const auto& mouseWorldCoords = GetMouseWorldCoords();
-
-        if ( auto id = CheckForTile( mouseWorldCoords ); id != entt::null )
-            return;
+        const float stepX = m_MouseTile->sprite.width * m_MouseTile->transform.scale.x;
+        const float stepY = m_MouseTile->sprite.height * m_MouseTile->transform.scale.y;
+        const int selCols = GetSelectionCols();
+        const int selRows = GetSelectionRows();
 
         OTTERUS_ASSERT(m_Registry && "The registry must be valid to create an entity.");
-        CreateTileEntity(*m_Registry, *m_MouseTile);
+        std::vector<Tile> createdTiles{};
+        createdTiles.reserve(static_cast<size_t>(selCols * selRows));
 
-        auto createToolAddCmd = UndoableCommands{
-            CreateTileToolAddCmd{
-                .Registry = SCENE_MANAGER().GetCurrentScene()->GetRegistryPtr(),
-                .Tile = std::make_shared<Tile>(*m_MouseTile)
+        for (int row = 0; row < selRows; ++row)
+        {
+            for (int col = 0; col < selCols; ++col)
+            {
+                const glm::vec2 tilePos{
+                    mouseWorldCoords.x + static_cast<float>(col) * stepX,
+                    mouseWorldCoords.y + static_cast<float>(row) * stepY
+                };
+
+                if (HasTileInRect(tilePos, glm::vec2{ stepX, stepY }))
+                    continue;
+
+                Tile newTile = BuildTileAtSelectionOffset(col, row, tilePos);
+                CreateTileEntity(*m_Registry, newTile);
+                createdTiles.push_back(std::move(newTile));
             }
-        };
+        }
 
-        COMMAND_MANAGER().Execute(createToolAddCmd); 
+        if (createdTiles.size() == 1)
+        {
+            auto createToolAddCmd = UndoableCommands{
+                CreateTileToolAddCmd{
+                    .Registry = SCENE_MANAGER().GetCurrentScene()->GetRegistryPtr(),
+                    .Tile = std::make_shared<Tile>(createdTiles.front())
+                }
+            };
+            COMMAND_MANAGER().Execute(createToolAddCmd);
+        }
+        else if (createdTiles.size() > 1)
+        {
+            auto multiTileAddCmd = UndoableCommands{
+                RectToolAddTilesCmd{
+                    .Registry = SCENE_MANAGER().GetCurrentScene()->GetRegistryPtr(),
+                    .tiles = std::move(createdTiles)
+                }
+            };
+            COMMAND_MANAGER().Execute(multiTileAddCmd);
+        } 
     }
 
     void CreateTileTool::RemoveTile()
@@ -86,7 +118,9 @@ namespace otterus_editor{
         if ( !CanDrawOrCreate() || !m_Registry )
             return;
 
-        if ( MouseBtnJustPressed( EMouseButton::LEFT ) || MouseBtnPressed( EMouseButton::LEFT ) )
+        const bool isMultiTile = GetSelectionCols() > 1 || GetSelectionRows() > 1;
+        if ( MouseBtnJustPressed( EMouseButton::LEFT ) ||
+             ( !isMultiTile && MouseBtnPressed( EMouseButton::LEFT ) ) )
         {
             CreateNewTile();
         }

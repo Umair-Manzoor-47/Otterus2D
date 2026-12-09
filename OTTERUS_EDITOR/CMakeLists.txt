@@ -9,6 +9,8 @@ add_executable(OTTERUS_EDITOR
     src/editor/displays/LogDisplay.h
     src/editor/displays/SceneDisplay.cpp
     src/editor/displays/SceneDisplay.h
+    src/editor/displays/AddTilesetModal.h
+    src/editor/displays/AddTilesetModal.cpp
     src/editor/displays/TilesetDisplay.h
     src/editor/displays/TilesetDisplay.cpp
     src/editor/displays/TilemapDisplay.h

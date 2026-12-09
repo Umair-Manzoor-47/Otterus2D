@@ -48,6 +48,17 @@ namespace otterus_editor::ui
             ImGui::PushStyleColor( ImGuiCol_ButtonHovered, color );
             ImGui::PushStyleColor( ImGuiCol_ButtonActive, color );
         }
+
+        int InputTextStringCallback( ImGuiInputTextCallbackData* data )
+        {
+            if ( data->EventFlag == ImGuiInputTextFlags_CallbackResize )
+            {
+                auto* str = static_cast<std::string*>( data->UserData );
+                str->resize( static_cast<size_t>( data->BufTextLen ) );
+                data->Buf = str->data();
+            }
+            return 0;
+        }
     }
 
     float GetToggleSwitchWidth()
@@ -267,5 +278,17 @@ namespace otterus_editor::ui
             ImGui::PopStyleColor( 3 );
 
         return clicked;
+    }
+
+    bool InputTextString( const char* id, std::string& value, ImGuiInputTextFlags flags )
+    {
+        flags |= ImGuiInputTextFlags_CallbackResize;
+        return ImGui::InputText(
+            id,
+            value.data(),
+            value.capacity() + 1,
+            flags,
+            InputTextStringCallback,
+            &value );
     }
 }

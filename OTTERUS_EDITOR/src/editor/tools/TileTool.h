@@ -14,6 +14,9 @@ namespace otterus_editor
         glm::vec2 m_MouseRect;
         glm::vec2 m_GridCoords;
 
+        int m_SelectionCols{ 1 };
+        int m_SelectionRows{ 1 };
+
         bool m_GridSnap;
 
     protected:
@@ -22,6 +25,8 @@ namespace otterus_editor
 
     protected:
         uint32_t CheckForTile(const glm::vec2& position);
+        bool HasTileInRect(const glm::vec2& position, const glm::vec2& size) const;
+        Tile BuildTileAtSelectionOffset(int colOffset, int rowOffset, const glm::vec2& worldPos) const;
 
         otterus_core::ECS::Entity CreateEntity();
         otterus_core::ECS::Entity CreateEntity(uint32_t id);
@@ -40,8 +45,11 @@ namespace otterus_editor
         void LoadSpriteTextureData(const std::string& textureName);
         const std::string& GetSpriteTexture() const;
 
-        void SetSpriteUVs(int startX, int startY);
+        void SetSpriteSelection(int startX, int startY, int selectionCols = 1, int selectionRows = 1);
         void SetSpriteRect(const glm::vec2& spriteRect);
+
+        inline int GetSelectionCols() const { return m_SelectionCols; }
+        inline int GetSelectionRows() const { return m_SelectionRows; }
 
         const bool SpriteValid() const;
 

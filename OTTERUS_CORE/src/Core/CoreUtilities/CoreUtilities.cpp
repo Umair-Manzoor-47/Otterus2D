@@ -52,10 +52,22 @@ namespace otterus_core
 
     void GenerateUVs( ECS::SpriteComponent& sprite, int textureWidth, int textureHeight )
     {
-        sprite.uvs.uv_width = sprite.width / textureWidth;
-        sprite.uvs.uv_height = sprite.height / textureHeight;
+        if ( textureWidth <= 0 || textureHeight <= 0 )
+            return;
 
-        sprite.uvs.u = sprite.start_x * sprite.uvs.uv_width;
-        sprite.uvs.v = sprite.start_y * sprite.uvs.uv_height;
+        const float u = sprite.start_x * ( sprite.width / static_cast<float>( textureWidth ) );
+        const float v = sprite.start_y * ( sprite.height / static_cast<float>( textureHeight ) );
+        GenerateUVsExt( sprite, textureWidth, textureHeight, u, v );
+    }
+
+    void GenerateUVsExt( ECS::SpriteComponent& sprite, int textureWidth, int textureHeight, float u, float v )
+    {
+        if ( textureWidth <= 0 || textureHeight <= 0 )
+            return;
+
+        sprite.uvs.uv_width = sprite.width / static_cast<float>( textureWidth );
+        sprite.uvs.uv_height = sprite.height / static_cast<float>( textureHeight );
+        sprite.uvs.u = u;
+        sprite.uvs.v = v;
     }
 }
