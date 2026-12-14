@@ -167,7 +167,7 @@ void otterus_core::Scripting::RendererBinder::CreateRendererBind(sol::state& lua
 			}
 	);
 
-	auto& camera = registry.GetContext<std::shared_ptr<Camera2D>>();
+	auto camera = registry.GetContext<std::shared_ptr<Camera2D>>();
 	if (!camera) {
 		OTTERUS_ERROR("Camera binding failed - Error while getting the Camera2D from Registry.");
 		return;
@@ -177,32 +177,35 @@ void otterus_core::Scripting::RendererBinder::CreateRendererBind(sol::state& lua
 	lua.new_usertype<Camera2D>(
 		"Camera",
 		sol::no_constructor,
-		"get", [&] {
+		"get", [camera] {
 			return *camera;
 		},
-		"position", [&] {
+		"position", [camera] {
 			return camera->GetPosition();
 		},
-		"set_position", [&](const glm::vec2& newPosition) {
+		"set_position", [camera](const glm::vec2& newPosition) {
 			camera->SetPosition(newPosition);
 		},
-		"scale", [&] {
+		"scale", [camera] {
 			return camera->GetScale();
 		},
-		"set_scale", [&] (float newScale) {
+		"set_scale", [camera](float newScale) {
 			return camera->SetScale(newScale);
 		},
-		"get_world_coords", [&](glm::vec2 screenCoords) {
+		"get_world_coords", [camera](glm::vec2 screenCoords) {
 			return camera->ScreenCoordToWorld(screenCoords);
 		},
-		"get_screen_coords", [&](glm::vec2 worldCoords) {
+		"get_screen_coords", [camera](glm::vec2 worldCoords) {
 			return camera->WorldCoordToScreen(worldCoords);
 		},
-		"width", [&] {
+		"width", [camera] {
 			return camera->GetWidth();
 		},
-		"height", [&] {
+		"height", [camera] {
 			return camera->GetHeight();
+		},
+		"resize", [camera](int width, int height) {
+			camera->Resize(width, height);
 		}
 	
 	);

@@ -247,32 +247,53 @@ namespace otterus_editor {
         }
 
 		DrawToolbar();
+
+		auto& editorFramebuffers = MAIN_REGISTRY().GetContext<std::shared_ptr<EditorFramebuffers>>();
+		const auto& fb = editorFramebuffers->mapFramebuffers[ FramebufferType::SCENE ];
+		const auto& engineData = otterus_core::CoreEngineData::GetInstance();
+
+		int targetWidth  = engineData.WindowWidth();
+		int targetHeight = engineData.WindowHeight();
+
+		if ( auto currentScene = SCENE_MANAGER().GetCurrentScene() )
+		{
+			if ( m_PlayScene && m_SceneLoaded )
+			{
+				auto& runtimeRegistry = currentScene->GetRuntimeRegistry();
+				if ( runtimeRegistry.HasContext<std::shared_ptr<Camera2D>>() )
+				{
+					const auto& camera = runtimeRegistry.GetContext<std::shared_ptr<Camera2D>>();
+					targetWidth  = camera->GetWidth();
+					targetHeight = camera->GetHeight();
+				}
+			}
+			else
+			{
+				const auto& canvas = currentScene->GetCanvas();
+				targetWidth  = canvas.width;
+				targetHeight = canvas.height;
+			}
+		}
+
+		// Sync framebuffer resolution with active camera / canvas before rendering this frame
+		if (targetWidth > 0 && targetHeight > 0)
+		{
+			fb->Resize(targetWidth, targetHeight);
+		}
+
 		RenderScene();
 
         if (ImGui::BeginChild("##SceneChild", ImVec2{ 0.f, 0.f }, false, ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_NoScrollbar))
         {
-        	auto& editorFramebuffers = MAIN_REGISTRY().GetContext<std::shared_ptr<EditorFramebuffers>>();
-        	const auto& fb = editorFramebuffers->mapFramebuffers[ FramebufferType::SCENE ];
-            const auto& engineData = otterus_core::CoreEngineData::GetInstance();
-
-            int targetWidth  = engineData.WindowWidth();
-            int targetHeight = engineData.WindowHeight();
-
-            // Sync framebuffer resolution with target engine design resolution
-            if (targetWidth > 0 && targetHeight > 0)
-            {
-                if (fb->GetWidth() != targetWidth || fb->GetHeight() != targetHeight)
-                {
-                    fb->Resize(targetWidth, targetHeight);
-                }
-            }
+            const int fbWidth  = fb->GetWidth();
+            const int fbHeight = fb->GetHeight();
 
             // Aspect-fit within available ImGui window
             ImVec2 avail = ImGui::GetContentRegionAvail();
-            if (avail.x > 0.0f && avail.y > 0.0f && targetWidth > 0 && targetHeight > 0)
+            if (avail.x > 0.0f && avail.y > 0.0f && fbWidth > 0 && fbHeight > 0)
             {
-                float scale = std::min(avail.x / targetWidth, avail.y / targetHeight);
-                ImVec2 renderSize{ targetWidth * scale, targetHeight * scale };
+                float scale = std::min(avail.x / fbWidth, avail.y / fbHeight);
+                ImVec2 renderSize{ fbWidth * scale, fbHeight * scale };
 
                 ImGui::SetCursorPos(ImVec2{ (avail.x - renderSize.x) * 0.5f, (avail.y - renderSize.y) * 0.5f });
 

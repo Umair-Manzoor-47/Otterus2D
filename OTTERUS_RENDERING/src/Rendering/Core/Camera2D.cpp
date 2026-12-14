@@ -70,6 +70,9 @@ namespace otterus_rendering {
 
 	void Camera2D::Resize( int width, int height )
 	{
+		if (width <= 0 || height <= 0 || (m_width == width && m_height == height))
+			return;
+
 		m_width = width;
 		m_height = height;
 
