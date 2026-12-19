@@ -375,10 +375,10 @@ namespace otterus_editor {
 			OTTERUS_ERROR("Failed to get Camera2D from Registry.");
 			return;
 		}
-		camera->Update();
-
 		auto& scriptSystem = mainRegistry.GetContext<std::shared_ptr<ScriptingSystem>>();
 		scriptSystem->Update(runtimeRegistry);
+
+		camera->Update();
 
 		if (coreGlobals.IsPhysicsEnabled())
 		{

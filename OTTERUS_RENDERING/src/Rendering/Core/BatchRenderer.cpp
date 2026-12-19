@@ -59,7 +59,7 @@ namespace otterus_rendering {
 	{
 		if (m_Glyphs.empty()) return;
 
-		std::sort(m_Glyphs.begin(), m_Glyphs.end(), [&](const auto& a, const auto& b) 
+		std::stable_sort(m_Glyphs.begin(), m_Glyphs.end(), [&](const auto& a, const auto& b) 
 			{
 				return a->layer < b->layer;
 			}

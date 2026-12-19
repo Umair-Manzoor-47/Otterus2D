@@ -241,7 +241,8 @@ namespace otterus_core::ECS {
 			sol::factories(
 				[&](const PhysicsAttributes& attribs) {
 					PhysicsComponent pc{ attribs };
-					pc.Init(physicsWorld, 640, 480); // TODO: Add real window values that could be dynamic and responsive
+					const auto& coreGlobals = CoreEngineData::GetInstance();
+					pc.Init(physicsWorld, coreGlobals.WindowWidth(), coreGlobals.WindowHeight());
 					return pc;
 				}
 			),
