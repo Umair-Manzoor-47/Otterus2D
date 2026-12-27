@@ -31,6 +31,7 @@ namespace otterus_resources {
 		~AssetManager() = default;
 
 		bool CreateDefaultFonts();
+		bool LoadDefaultShaders();
 
 		bool AddTexture(const std::string & textureName, const std::string & texturePath, bool pixelArt, bool tileset = false);
 		bool AddTextureFromMemory( const std::string& textureName, const unsigned char* imageData, size_t length,
@@ -43,6 +44,7 @@ namespace otterus_resources {
 		bool DeleteTexture( const std::string& textureName );
 
 		bool AddShader(const std::string & shaderName, const std::string & vertexPath, const std::string & fragmentPath);
+		bool AddShaderFromMemory(const std::string& shaderName, const char* vertexSource, const char* fragmentSource);
 		std::shared_ptr<otterus_rendering::Shader> GetShader(const std::string& shaderName);
 
 		bool AddFont(const std::string& fontName, const std::string& fontPath, float fontSize = 32.f);

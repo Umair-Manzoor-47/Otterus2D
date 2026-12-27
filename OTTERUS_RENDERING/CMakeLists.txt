@@ -26,6 +26,7 @@ add_library(OTTERUS_RENDERING STATIC
     include/Rendering/Core/Renderer.h
     include/Rendering/Core/TextBatchRenderer.h
     include/Rendering/Essentials/BatchTypes.h
+    include/Rendering/Essentials/DefaultShaders.h
     include/Rendering/Essentials/Font.h
     include/Rendering/Essentials/FontLoader.h
     include/Rendering/Essentials/Primitives.h

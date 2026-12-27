@@ -1,6 +1,7 @@
 #include "AssetManager.h"
 #include <Rendering/Essentials/TextureLoader.h>
 #include <Rendering/Essentials/ShaderLoader.h>
+#include <Rendering/Essentials/DefaultShaders.h>
 #include <Rendering/Essentials/FontLoader.h>
 #include "fonts/default_font.h"
 #include <Logger/Logger.h>
@@ -19,6 +20,20 @@ namespace otterus_resources {
         }
         // TODO: Add more fonts as per need
 
+
+        return true;
+    }
+
+    bool AssetManager::LoadDefaultShaders()
+    {
+        for (const auto& spec : otterus_rendering::DEFAULT_SHADERS)
+        {
+            if (!AddShaderFromMemory(spec.name, spec.vertexSource, spec.fragmentSource))
+            {
+                OTTERUS_ERROR("Failed to add embedded [{}] shader.", spec.name);
+                return false;
+            }
+        }
 
         return true;
     }
@@ -162,6 +177,25 @@ namespace otterus_resources {
 
         m_mapShaders.emplace(shaderName, std::move(shader));
 
+        return true;
+    }
+
+    bool AssetManager::AddShaderFromMemory(const std::string& shaderName, const char* vertexSource, const char* fragmentSource)
+    {
+        if (m_mapShaders.contains(shaderName))
+        {
+            OTTERUS_LOG("Failed to add shader [{0}] -- Shader already exists.", shaderName);
+            return false;
+        }
+
+        auto shader = otterus_rendering::ShaderLoader::CreateFromMemory(vertexSource, fragmentSource);
+        if (!shader)
+        {
+            OTTERUS_ERROR("Failed to compile embedded shader [{0}].", shaderName);
+            return false;
+        }
+
+        m_mapShaders.emplace(shaderName, std::move(shader));
         return true;
     }
 

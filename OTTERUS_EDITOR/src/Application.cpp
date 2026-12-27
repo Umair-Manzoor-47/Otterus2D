@@ -246,76 +246,7 @@ namespace otterus_editor {
 
     bool Application::LoadShaders()
     {
-
-		auto assetManager = MAIN_REGISTRY().GetContext<std::shared_ptr<otterus_resources::AssetManager>>();
-		if (!assetManager->AddShader("basic", "assets/shaders/basic_shader.vert", "assets/shaders/basic_shader.frag")) {
-			
-			OTTERUS_ERROR("Failed to add Basic Shader to AssetManager.");
-			return false;
-		}
-
-		if (!assetManager->AddShader("color", "assets/shaders/color_shader.vert", "assets/shaders/color_shader.frag")) {
-
-			OTTERUS_ERROR("Failed to add Color Shader to AssetManager.");
-			return false;
-		}
-		if (!assetManager->AddShader("circle", "assets/shaders/circle_shader.vert", "assets/shaders/circle_shader.frag")) {
-
-			OTTERUS_ERROR("Failed to add Circle Shader to AssetManager.");
-			return false;
-		}
-
-		if (!assetManager->AddShader("font", "assets/shaders/font_shader.vert", "assets/shaders/font_shader.frag")) {
-
-			OTTERUS_ERROR("Failed to add Font Shader to AssetManager.");
-			return false;
-		}
-
-		if (!assetManager->AddShader("light", "assets/shaders/light_shader.vert", "assets/shaders/light_shader.frag")) {
-
-			OTTERUS_ERROR("Failed to add Light Shader to AssetManager.");
-			return false;
-		}
-
-		if (!assetManager->AddShader("composite", "assets/shaders/composite_shader.vert", "assets/shaders/composite_shader.frag")) {
-
-			OTTERUS_ERROR("Failed to add Composite Shader to AssetManager.");
-			return false;
-		}
-
-		auto shader = assetManager->GetShader("basic");
-		if(!shader || shader->GetProgramID() == 0) {
-			OTTERUS_ERROR("Failed to Get Basic Shader from AssetManager.");
-			return false;
-		}
-		auto colorShader = assetManager->GetShader("color");
-		if (!colorShader || colorShader->GetProgramID() == 0) {
-			OTTERUS_ERROR("Failed to Get Color Shader from AssetManager.");
-			return false;
-		}
-
-		auto circleShader = assetManager->GetShader("circle");
-		if (!circleShader || circleShader->GetProgramID() == 0) {
-			OTTERUS_ERROR("Failed to Get Circle Shader from AssetManager.");
-			return false;
-		}
-
-		auto lightShader = assetManager->GetShader("light");
-		if (!lightShader || lightShader->GetProgramID() == 0) {
-			OTTERUS_ERROR("Failed to Get Light Shader from AssetManager.");
-			return false;
-		}
-
-		auto compositeShader = assetManager->GetShader("composite");
-		if (!compositeShader || compositeShader->GetProgramID() == 0) {
-			OTTERUS_ERROR("Failed to Get Composite Shader from AssetManager.");
-			return false;
-		}
-
-		OTTERUS_LOG("Shader Log {0}", shader->GetProgramID());
-		OTTERUS_LOG("Shader Log {0}", colorShader->GetProgramID());
-
-        return true;
+        return MAIN_REGISTRY().GetAssetManager().LoadDefaultShaders();
     }
 
     void Application::SetWindowIcon()
@@ -459,6 +390,13 @@ namespace otterus_editor {
 
     void Application::CleanUp()
     {
+		if (ImGui::GetCurrentContext())
+		{
+			ImGui_ImplOpenGL3_Shutdown();
+			ImGui_ImplSDL2_Shutdown();
+			ImGui::DestroyContext();
+		}
+		m_window.reset();
 		SDL_Quit();
 	}
 

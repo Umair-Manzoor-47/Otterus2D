@@ -1,6 +1,7 @@
 #pragma once
 
 #include <sol/sol.hpp>
+#include <string>
 
 namespace otterus_core::ECS
 {
@@ -20,7 +21,9 @@ namespace otterus_core::Systems {
 		ScriptingSystem();
 		~ScriptingSystem() = default;
 
-		bool LoadMainScript(sol::state& lua, ECS::Registry& registry);
+		bool LoadMainScript(sol::state& lua, ECS::Registry& registry,
+							const std::string& scriptPath = "./assets/scripts/main.lua");
+		void Reset() { m_mainLoaded = false; }
 		void Update(ECS::Registry& registry);
 		void Render(ECS::Registry& registry);
 		

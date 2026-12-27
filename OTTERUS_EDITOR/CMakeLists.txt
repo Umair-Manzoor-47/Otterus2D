@@ -11,6 +11,8 @@ add_executable(OTTERUS_EDITOR
     src/editor/displays/SceneDisplay.h
     src/editor/displays/AddTilesetModal.h
     src/editor/displays/AddTilesetModal.cpp
+    src/editor/displays/BuildModal.h
+    src/editor/displays/BuildModal.cpp
     src/editor/displays/TilesetDisplay.h
     src/editor/displays/TilesetDisplay.cpp
     src/editor/displays/TilemapDisplay.h
@@ -28,6 +30,11 @@ add_executable(OTTERUS_EDITOR
     src/editor/scene/SceneObject.cpp
     src/editor/scene/SceneManager.h
     src/editor/scene/SceneManager.cpp
+
+    # Build
+    src/editor/build/BuildSettings.h
+    src/editor/build/GameExporter.h
+    src/editor/build/GameExporter.cpp
 
     src/editor/utilities/EditorUtilities.h
     src/editor/utilities/editor_textures.h
@@ -87,6 +94,8 @@ target_link_libraries(OTTERUS_EDITOR PRIVATE
     OTTERUS_FILESYSTEM
     ImGui
 )
+
+add_dependencies(OTTERUS_EDITOR OTTERUS_RUNTIME)
 
 
 # Copy runtime DLLs and assets to output directory

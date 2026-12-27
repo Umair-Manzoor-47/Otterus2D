@@ -38,6 +38,12 @@ add_library(OTTERUS_CORE STATIC
     # Scene
     include/Core/Scene/SceneData.h
 
+    # Runtime
+    include/Core/Runtime/GameConfig.h
+    src/Core/Runtime/GameConfig.cpp
+    include/Core/Runtime/SceneRuntime.h
+    src/Core/Runtime/SceneRuntime.cpp
+
     #Loader
     src/Core/Loaders/TilemapLoader.cpp
     include/Core/Loaders/TilemapLoader.h

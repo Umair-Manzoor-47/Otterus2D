@@ -172,6 +172,21 @@ namespace otterus_editor
                 ImGui::EndMenu();
             }
 
+            if ( ImGui::BeginMenu( ICON_FA_HAMMER " Build" ) )
+            {
+                if ( ImGui::MenuItem( ICON_FA_COGS "  Build Settings..." ) )
+                {
+                    m_BuildModal.Open();
+                }
+
+                if ( ImGui::MenuItem( ICON_FA_HAMMER "  Build Standalone" ) )
+                {
+                    m_BuildModal.InitiateBuild();
+                }
+
+                ImGui::EndMenu();
+            }
+
             if ( ImGui::BeginMenu( ICON_FA_COG " Settings" ) )
             {
                 if ( ImGui::TreeNode( "Physics" ) )
@@ -223,5 +238,7 @@ namespace otterus_editor
 
             ImGui::EndMainMenuBar();
         }
+
+        m_BuildModal.Draw();
     }
 }

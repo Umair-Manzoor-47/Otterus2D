@@ -41,17 +41,17 @@ namespace otterus_core::Systems {
 	ScriptingSystem::ScriptingSystem()
 		: m_mainLoaded{false}
 	{}
-	bool ScriptingSystem::LoadMainScript(sol::state & lua, Registry& registry)
+	bool ScriptingSystem::LoadMainScript(sol::state& lua, Registry& registry, const std::string& scriptPath)
 	{
-		auto path = "./assets/scripts/main.lua";
+		m_mainLoaded = false;
 
 		try {
 		
-			auto result = lua.safe_script_file(path);
+			auto result = lua.safe_script_file(scriptPath);
 		}
 		catch (sol::error& err)
 		{
-			OTTERUS_ERROR("Failed to load main lua script at [{0}], Error: {1}", path, err.what());
+			OTTERUS_ERROR("Failed to load main lua script at [{0}], Error: {1}", scriptPath, err.what());
 			return false;
 		}
 
