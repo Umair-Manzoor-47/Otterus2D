@@ -14,6 +14,7 @@
 #include "Core/Systems/ScriptingSystem.h"
 
 #include <Logger/Logger.h>
+#include <Profiler/Profiler.h>
 #include <Physics/Box2Dwrappers.h>
 #include <Physics/ContactListener.h>
 #include <Rendering/Buffers/Framebuffer.h>
@@ -151,6 +152,8 @@ namespace otterus_core
         if ( !m_IsRunning )
             return;
 
+        OTTERUS_PROFILE_SCOPE();
+
         auto& mainRegistry = MAIN_REGISTRY();
         auto& coreGlobals = CORE_GLOBALS();
 
@@ -184,6 +187,7 @@ namespace otterus_core
                                Framebuffer& targetFb,
                                const glm::vec4& clearColor ) const
     {
+        OTTERUS_PROFILE_SCOPE();
         auto& mainRegistry = MAIN_REGISTRY();
         auto& renderer = mainRegistry.GetContext<std::shared_ptr<Renderer>>();
         auto& lightingSystem = mainRegistry.GetContext<std::shared_ptr<LightingSystem>>();

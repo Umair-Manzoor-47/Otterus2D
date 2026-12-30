@@ -43,6 +43,8 @@ add_executable(OTTERUS_EDITOR
     src/editor/utilities/EditorTheme.cpp
     src/editor/utilities/ImGuiUtils.h
     src/editor/utilities/ImGuiUtils.cpp
+    src/editor/utilities/ProfilerLauncher.h
+    src/editor/utilities/ProfilerLauncher.cpp
     src/editor/utilities/DrawComponentUtils.h
     src/editor/utilities/DrawComponentUtils.inl
     src/editor/utilities/DrawComponentUtils.cpp
@@ -94,6 +96,18 @@ target_link_libraries(OTTERUS_EDITOR PRIVATE
     OTTERUS_FILESYSTEM
     ImGui
 )
+
+if(OTTERUS_ENABLE_PROFILING)
+    get_target_property(_tracy_version OTTERUS_PROFILER OTTERUS_TRACY_VERSION)
+    get_target_property(_tracy_gui_path OTTERUS_PROFILER OTTERUS_TRACY_PROFILER_PATH)
+
+    if(_tracy_version)
+        target_compile_definitions(OTTERUS_EDITOR PRIVATE OTTERUS_TRACY_VERSION="${_tracy_version}")
+    endif()
+    if(_tracy_gui_path)
+        target_compile_definitions(OTTERUS_EDITOR PRIVATE OTTERUS_TRACY_PROFILER_PATH="${_tracy_gui_path}")
+    endif()
+endif()
 
 add_dependencies(OTTERUS_EDITOR OTTERUS_RUNTIME)
 

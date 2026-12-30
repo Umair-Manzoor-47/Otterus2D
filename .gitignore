@@ -60,5 +60,6 @@ imgui.ini
 *.lastbuildstate
 
 /Dependencies/
+*.tracy
 ## ---Assets---
 **/CozyScene/

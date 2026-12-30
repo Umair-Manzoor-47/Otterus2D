@@ -7,6 +7,7 @@
 #include <imgui.h>
 #include "OtterusFileSystem/Dialogs/FileDialog.h"
 #include "editor/utilities/ImGuiUtils.h"
+#include "editor/utilities/ProfilerLauncher.h"
 #include "editor/utilities/Fonts/IconsFontAwesome5.h"
 
 namespace otterus_editor
@@ -102,6 +103,18 @@ namespace otterus_editor
 
             if ( ImGui::BeginMenu( ICON_FA_TOOLS " Tools" ) )
             {
+#ifdef OTTERUS_ENABLE_PROFILING
+                const bool canProfile = SCENE_MANAGER().IsScenePlaying();
+                if ( ImGui::MenuItem( ICON_FA_TACHOMETER_ALT "  Profiler", nullptr, false, canProfile ) )
+                {
+                    LaunchTracyProfiler();
+                }
+                if ( !canProfile )
+                    ui::ItemTooltip( "Play a scene to open the Tracy Profiler", true );
+#else
+                ImGui::MenuItem( ICON_FA_TACHOMETER_ALT "  Profiler", nullptr, false, false );
+                ui::ItemTooltip( "Profiling is disabled in this build", true );
+#endif
                 ImGui::EndMenu();
             }
 

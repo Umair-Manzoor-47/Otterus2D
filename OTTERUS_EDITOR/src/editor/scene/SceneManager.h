@@ -24,6 +24,7 @@ namespace otterus_editor
 
         std::unique_ptr<ToolManager> m_ToolManager{ nullptr };
         std::unique_ptr<CommandManager> m_CmdManager{ nullptr };
+        bool m_IsPlaying{ false };
 
     private:
         SceneManager() = default;
@@ -64,5 +65,7 @@ namespace otterus_editor
         void SetCurrentScene(const std::string& sceneName);
         inline const std::string& GetCurrentSceneName() const { return m_CurrentScene; }
         inline const std::string& GetCurrentTileset() const { return m_CurrentTileset; }
+        inline bool IsScenePlaying() const { return m_IsPlaying; }
+        inline void SetScenePlaying(bool playing) { m_IsPlaying = playing; }
     };
 }

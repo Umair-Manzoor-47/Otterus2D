@@ -21,6 +21,7 @@
 #include <Core/Scripting/InputManager.h>
 
 #include <Logger/Logger.h>
+#include <Profiler/Profiler.h>
 
 // TODO: Remove to ImGUI class
 #include <imgui.h>
@@ -308,6 +309,7 @@ namespace otterus_editor {
 
     void Application::ProcessEvents()
     {
+		OTTERUS_PROFILE_SCOPE();
 		auto& inputManager = otterus_core::InputManager::GetInstance();
 		auto& keyboard = inputManager.GetKeyboard();
 		auto& mouse = inputManager.GetMouse();
@@ -359,6 +361,7 @@ namespace otterus_editor {
 
     void Application::Update()
     {
+		OTTERUS_PROFILE_SCOPE();
 		auto& coreGlobals = CORE_GLOBALS();
 
 		coreGlobals.UpdateDeltaTime();
@@ -379,13 +382,17 @@ namespace otterus_editor {
 	}
 
     void Application::Render()
-    {	
+    {
+		OTTERUS_PROFILE_SCOPE();
 
 		Begin();
 		RenderImGui();
 		End();
 
-		SDL_GL_SwapWindow(m_window->GetWindow().get());
+		{
+			OTTERUS_PROFILE_SCOPE_N("SwapWindow");
+			SDL_GL_SwapWindow(m_window->GetWindow().get());
+		}
 	}
 
     void Application::CleanUp()
@@ -542,6 +549,7 @@ namespace otterus_editor {
 
 	void Application::RenderImGui()
 	{
+		OTTERUS_PROFILE_SCOPE();
 		const auto dockSpaceId = ImGui::DockSpaceOverViewport(ImGui::GetMainViewport()->ID);
 		if (static auto firstTime = true; firstTime) [[unlikely]]
 		{
@@ -598,11 +606,14 @@ namespace otterus_editor {
 			OTTERUS_ERROR("Failed to Initialize Editor.");
 			return;
 		}
+		OTTERUS_PROFILE_STARTUP();
 		while (m_isRunning) {
 			ProcessEvents();
 			Update();
 			Render();
+			OTTERUS_PROFILE_FRAME();
 		}
+		OTTERUS_PROFILE_SHUTDOWN();
 
 		CleanUp();
 	

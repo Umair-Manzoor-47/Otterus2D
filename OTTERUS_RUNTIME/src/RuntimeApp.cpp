@@ -7,6 +7,7 @@
 #include <Core/Resources/AssetManager.h>
 #include <Core/Scripting/InputManager.h>
 #include <Logger/Logger.h>
+#include <Profiler/Profiler.h>
 #include <Rendering/Core/Camera2D.h>
 #include <Windowing/Inputs/Keyboard.h>
 #include <Windowing/Inputs/Mouse.h>
@@ -182,6 +183,7 @@ namespace otterus_runtime
 
     void RuntimeApp::ProcessEvents()
     {
+        OTTERUS_PROFILE_SCOPE();
         auto& inputManager = otterus_core::InputManager::GetInstance();
         auto& keyboard = inputManager.GetKeyboard();
         auto& mouse = inputManager.GetMouse();
@@ -227,6 +229,7 @@ namespace otterus_runtime
 
     void RuntimeApp::Update()
     {
+        OTTERUS_PROFILE_SCOPE();
         CORE_GLOBALS().UpdateDeltaTime();
         m_SceneRuntime.Update( m_RuntimeRegistry );
 
@@ -274,6 +277,7 @@ namespace otterus_runtime
 
     void RuntimeApp::Render()
     {
+        OTTERUS_PROFILE_SCOPE();
         if ( m_RuntimeRegistry.HasContext<std::shared_ptr<otterus_rendering::Camera2D>>() )
         {
             const auto& camera = m_RuntimeRegistry.GetContext<std::shared_ptr<otterus_rendering::Camera2D>>();
@@ -283,7 +287,10 @@ namespace otterus_runtime
 
         m_SceneRuntime.Render( m_RuntimeRegistry, *m_SceneFBO );
         PresentToWindow();
-        SDL_GL_SwapWindow( m_Window->GetWindow().get() );
+        {
+            OTTERUS_PROFILE_SCOPE_N( "SwapWindow" );
+            SDL_GL_SwapWindow( m_Window->GetWindow().get() );
+        }
     }
 
     void RuntimeApp::CleanUp()
@@ -310,12 +317,21 @@ namespace otterus_runtime
             return false;
         }
 
+#if !defined( NDEBUG ) || defined( OTTERUS_ENABLE_RUNTIME_PROFILING )
+        OTTERUS_PROFILE_STARTUP();
+#endif
+
         while ( m_IsRunning )
         {
             ProcessEvents();
             Update();
             Render();
+            OTTERUS_PROFILE_FRAME();
         }
+
+#if !defined( NDEBUG ) || defined( OTTERUS_ENABLE_RUNTIME_PROFILING )
+        OTTERUS_PROFILE_SHUTDOWN();
+#endif
 
         CleanUp();
         return true;

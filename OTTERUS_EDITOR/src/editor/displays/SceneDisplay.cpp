@@ -33,10 +33,12 @@ namespace otterus_editor
         if ( !m_SceneRuntime.Start( currentScene->GetRuntimeRegistry(), currentScene->GetSceneData() ) )
         {
             OTTERUS_ERROR( "Failed to start play mode for scene [{}].", currentScene->GetName() );
+            SCENE_MANAGER().SetScenePlaying( false );
             return;
         }
 
         m_ActivePlayScene = currentScene;
+        SCENE_MANAGER().SetScenePlaying( true );
     }
 
     void SceneDisplay::UnloadScene()
@@ -45,6 +47,7 @@ namespace otterus_editor
             m_SceneRuntime.Stop( m_ActivePlayScene->GetRuntimeRegistry() );
 
         m_ActivePlayScene.reset();
+        SCENE_MANAGER().SetScenePlaying( false );
     }
 
     void SceneDisplay::OnSceneChanged( const std::shared_ptr<SceneObject>& newScene )
